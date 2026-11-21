@@ -1,9 +1,10 @@
 # FinLabPy — Паспорт для AI-ассистента
 
-**Актуально на:** 18.11.2026
-**Commit:** `5fc12bc`
-**Сервер:** 91.132.188.99, `/root/finlab`
+**Актуально на:** 21.11.2026
+**Commit:** `cbc9f4b` (обновить после следующего коммита)
+**Сервер:** `91.132.188.99` (FirstVDS), `/root/finlab`
 **Python:** `/root/finlab/venv/bin/python`
+**Статус:** Инфраструктура восстановлена, идет настройка роботов.
 
 ---
 
@@ -23,17 +24,12 @@
 2. **WORK_LOG.md** — что происходит сейчас (роботы, тесты, задачи).
 
 **Ссылки (raw с commit hash — без кэша):**
-- README: `https://raw.githubusercontent.com/ArchakovBullet/supercandles-data/5fc12bc/README.md`
-- WORK_LOG: `https://raw.githubusercontent.com/ArchakovBullet/supercandles-data/5fc12bc/WORK_LOG.md`
-- MIGRATION_SUMMARY: `https://raw.githubusercontent.com/ArchakovBullet/supercandles-data/5fc12bc/MIGRATION_SUMMARY.md`
+- README: `https://raw.githubusercontent.com/ArchakovBullet/supercandles-data/cbc9f4b/README.md`
+- WORK_LOG: `https://raw.githubusercontent.com/ArchakovBullet/supercandles-data/cbc9f4b/WORK_LOG.md`
 
 **Альтернативные URL (наш сервер, без CDN-кэша):**
 - http://91.132.188.99:8888/README.md
 - http://91.132.188.99:8888/WORK_LOG.md
-
-**Где взять COMMIT_HASH:** `https://raw.githubusercontent.com/ArchakovBullet/supercandles-data/master/COMMIT_HASH.txt`
-
-**Автогенерация шаблона для нового чата:** `scripts/update_new_chat_template.sh`
 
 ---
 
@@ -42,7 +38,6 @@
 **FinLabPy — количественная торговля в духе Renaissance Technologies.**
 
 Принципы Джима Саймонса (Medallion Fund: ~66% годовых, 30+ лет):
-
 1. **Данные — прежде всего.** Свежесть критична.
 2. **Статистика, а не интуиция.** WR, PnL, просадка — основа решений.
 3. **Системность и повторяемость.** Один алгоритм — один результат.
@@ -59,10 +54,10 @@
 
 - **Сервер:** root@91.132.188.99 (Ubuntu 24.04, Python 3.12).
 - **Рабочая директория:** `/root/finlab`.
-- **VS Code:** Локальный VS Code + Remote-SSH (без веб-сервера)
-- **Дашборд (Streamlit):** http://91.132.188.99:8501
-- **HTTP-сервер (WORK_LOG, README):** http://91.132.188.99:8888
-- **Токены:** `/root/finlab/keyring_pass.cfg`
+- **VS Code:** Локальный VS Code + Remote-SSH (пароль запрашивается при подключении).
+- **Дашборд (Streamlit):** http://91.132.188.99:8501 (требует SSH-туннель).
+- **HTTP-сервер (WORK_LOG, README):** http://91.132.188.99:8888.
+- **Токены:** `/root/finlab/keyring_pass.cfg`.
 
 ---
 
@@ -94,11 +89,10 @@
 ### Инфраструктура
 
 - `finlab-files.service` — HTTP-сервер (serve_utf8.py, порт 8888).
-- Cron — сборщики данных (TradeStats, FutOI, MegaAlerts, HI2, SuperCandles, Candles, Funding, RVI, Sector indices).
+- `finlab-dashboard.service` — Streamlit (порт 8501).
+- Cron — сборщики данных (TradeStats, FutOI, MegaAlerts, HI2, SuperCandles, Candles, Funding, RVI, Sector indices). **Внимание:** cron на новом сервере пока не настроен.
 
----
-
-## 3. Данные
+### Данные
 
 **Источники (Parquet):**
 - **TradeStats** (`data/tradestats/*.parquet`).
@@ -111,11 +105,9 @@
 - **Sector indices** (`data/sector_indices/*.parquet`).
 - **LQDT** — бенчмарк (~16–17% годовых).
 
-**Детали (cron, объём, свежесть) — в WORK_LOG.**
-
 ---
 
-## 4. Правила (для AI)
+## 3. Правила (для AI)
 
 1. **Обращение:** «Напарник».
 2. **WORK_LOG** — в `.gitignore` → `git add -f`.
@@ -134,7 +126,7 @@
 
 ---
 
-## 5. Ключевые файлы
+## 4. Ключевые файлы
 
 **Роботы:**
 - `robots/futures_algopack_robot.py` (v1)
@@ -150,29 +142,27 @@
 - `finlab_dashboard/app_v2.py`
 
 **Скрипты:**
-- `scripts/signal_tester.py`
-- `scripts/megaalerts_tester.py`
+- `scripts/audit_quarantine.py`
+- `scripts/check_futoi_freshness.py`
+- `scripts/system_audit.sh`
 - `scripts/update_new_chat_template.sh`
 
 **Документация:**
 - `README.md` (этот файл).
 - `WORK_LOG.md` (живая история).
-- `IDEAS.md` (карта идей — v3, Кальман, OFI, баскет, парковщик, pairs_screener).
+- `IDEAS.md` (карта идей).
 - `MIGRATION_SUMMARY.md` (архив).
-- `finlab-diary/README.md` (дневник).
-- `finlab_dashboard/README.md` (дашборд).
+- `finlab-dashboard/README.md` (дашборд).
 
 ---
 
-## 6. Ссылки
+## 5. Ссылки
 
 - **GitHub (supercandles-data):** https://github.com/ArchakovBullet/supercandles-data
 - **GitHub (finlab-diary):** https://github.com/ArchakovBullet/finlab-diary
-- **WORK_LOG (raw):** `https://raw.githubusercontent.com/ArchakovBullet/supercandles-data/5fc12bc/WORK_LOG.md`
-- **MIGRATION_SUMMARY (raw):** `https://raw.githubusercontent.com/ArchakovBullet/supercandles-data/5fc12bc/MIGRATION_SUMMARY.md`
 
 ---
 
 **Конец паспорта. Живая история — в WORK_LOG.md.**
 
-15. **В каждую пятницу** — системный аудит сборщиков/агрегаторов: `/tmp/freshness_check2.py` (свежесть данных) + `audit_collectors.py` (cron/логи/ошибки). **Цель:** не пропустить деградацию (старые данные, ошибки в логах).
+15. **В каждую пятницу** — системный аудит сборщиков/агрегаторов: `scripts/system_audit.sh` + `scripts/check_futoi_freshness.py`. **Цель:** не пропустить деградацию (старые данные, ошибки в логах).
