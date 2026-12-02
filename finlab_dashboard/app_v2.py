@@ -4404,8 +4404,8 @@ elif page == "📊 Торговые роботы":
             # «Активных» = systemctl is-active
             import subprocess as _sp
             _active_robots = 0
-            for _svc in ['finlab-futures-algopack', 'finlab-futures-algopack-v2', 'finlab-stocks-tradestats', 'finlab-robot', 'finlab-robot-v2', 'finlab-robot-v3', 'finlab-robot-test']:
-                _r = _sp.run(['systemctl', 'is-active', _svc], capture_output=True, text=True)
+            for _svc in ['finlab-futures-algopack', 'finlab-futures-algopack-v2', 'finlab-stocks-tradestats', 'finlab-pairs', 'finlab-pairs-v2', 'finlab-pairs-v3', 'finlab-pairs-test']:
+                _r = _sp.run(['/usr/bin/systemctl', 'is-active', _svc], capture_output=True, text=True)
                 if _r.stdout.strip() == 'active':
                     _active_robots += 1
     
@@ -4519,7 +4519,7 @@ elif page == "📊 Торговые роботы":
             _pid = None
             
             # Проверяем статус через systemd
-            _result = subprocess.run(['systemctl', 'is-active', 'finlab-robot'], capture_output=True, text=True)
+            _result = subprocess.run(['/usr/bin/systemctl', 'is-active', 'finlab-pairs'], capture_output=True, text=True)
             _robot_running = _result.stdout.strip() == 'active'
     
             # Читаем paused из robot_state.json
@@ -4615,7 +4615,7 @@ elif page == "📊 Торговые роботы":
                 else:
                     # Робот остановлен — systemctl start (поднимется в паузе)
                     if st.button("▶️ Старт", type="secondary", use_container_width=True, key="start_stopped"):
-                        subprocess.run(['systemctl', 'start', 'finlab-robot'], capture_output=True)
+                        subprocess.run(['/usr/bin/systemctl', 'start', 'finlab-pairs'], capture_output=True)
                         st.success('▶️ Робот запущен в паузе. Нажмите «Старт» ещё раз для RESUMЕ.')
                         st.rerun()
             
@@ -4641,7 +4641,7 @@ elif page == "📊 Торговые роботы":
                         with st.spinner('⏳ Graceful shutdown... (закрываю позиции, ~5 сек)'):
                             import time as _time
                             _time.sleep(5)
-                        subprocess.run(['systemctl', 'stop', 'finlab-robot'], capture_output=True)
+                        subprocess.run(['/usr/bin/systemctl', 'stop', 'finlab-pairs'], capture_output=True)
                         st.success("Робот остановлен! Все позиции закрыты.")
                         st.rerun()
                 else:
@@ -4900,7 +4900,7 @@ elif page == "📊 Торговые роботы":
             from pathlib import Path as _P_v2
     
             # Статус сервиса
-            _v2_running = _sp_v2.run(['systemctl', 'is-active', 'finlab-robot-v2'], capture_output=True, text=True).stdout.strip() == 'active'
+            _v2_running = _sp_v2.run(['/usr/bin/systemctl', 'is-active', 'finlab-pairs-v2'], capture_output=True, text=True).stdout.strip() == 'active'
     
             # State
             _v2_state_file = _P_v2('/root/finlab/robots/robot_state_v2.json')
@@ -4982,7 +4982,7 @@ elif page == "📊 Торговые роботы":
                         st.rerun()
                 else:
                     if st.button("▶️ Старт", type="secondary", use_container_width=True, key="v2_start_stopped"):
-                        _sp_v2.run(['systemctl', 'start', 'finlab-robot-v2'], capture_output=True)
+                        _sp_v2.run(['/usr/bin/systemctl', 'start', 'finlab-pairs-v2'], capture_output=True)
                         st.success('▶️ v2 запущен в паузе. Нажмите «Старт» ещё раз для RESUME.')
                         st.rerun()
     
@@ -5005,7 +5005,7 @@ elif page == "📊 Торговые роботы":
                         with st.spinner('⏳ Graceful shutdown v2... (~5 сек)'):
                             import time as _time
                             _time.sleep(5)
-                        _sp_v2.run(['systemctl', 'stop', 'finlab-robot-v2'], capture_output=True)
+                        _sp_v2.run(['/usr/bin/systemctl', 'stop', 'finlab-pairs-v2'], capture_output=True)
                         st.success("v2 остановлен. Все позиции закрыты.")
                         st.rerun()
                 else:
@@ -5116,7 +5116,7 @@ elif page == "📊 Торговые роботы":
             from pathlib import Path as _P_v2
     
             # Статус сервиса
-            _v3_running = _sp_v2.run(['systemctl', 'is-active', 'finlab-robot-v3'], capture_output=True, text=True).stdout.strip() == 'active'
+            _v3_running = _sp_v2.run(['/usr/bin/systemctl', 'is-active', 'finlab-pairs-v3'], capture_output=True, text=True).stdout.strip() == 'active'
     
             # State
             _v3_state_file = _P_v2('/root/finlab/robots/robot_state_v3.json')
@@ -5198,7 +5198,7 @@ elif page == "📊 Торговые роботы":
                         st.rerun()
                 else:
                     if st.button("▶️ Старт", type="secondary", use_container_width=True, key="v3_start_stopped"):
-                        _sp_v2.run(['systemctl', 'start', 'finlab-robot-v2'], capture_output=True)
+                        _sp_v2.run(['/usr/bin/systemctl', 'start', 'finlab-pairs-v2'], capture_output=True)
                         st.success('▶️ v2 запущен в паузе. Нажмите «Старт» ещё раз для RESUME.')
                         st.rerun()
     
@@ -5221,7 +5221,7 @@ elif page == "📊 Торговые роботы":
                         with st.spinner('⏳ Graceful shutdown v2... (~5 сек)'):
                             import time as _time
                             _time.sleep(5)
-                        _sp_v2.run(['systemctl', 'stop', 'finlab-robot-v2'], capture_output=True)
+                        _sp_v2.run(['/usr/bin/systemctl', 'stop', 'finlab-pairs-v2'], capture_output=True)
                         st.success("v2 остановлен. Все позиции закрыты.")
                         st.rerun()
                 else:
@@ -5319,7 +5319,7 @@ elif page == "📊 Торговые роботы":
             _state_file = _P_v4_ctl('/root/finlab/robots/robot_state_test.json')
     
             # статус
-            _is_active = _sp_v4_ctl.run(['systemctl', 'is-active', 'finlab-robot-test'], capture_output=True, text=True).stdout.strip() == 'active'
+            _is_active = _sp_v4_ctl.run(['/usr/bin/systemctl', 'is-active', 'finlab-pairs-test'], capture_output=True, text=True).stdout.strip() == 'active'
             _state = {}
             if _state_file.exists():
                 try:
@@ -5423,7 +5423,7 @@ elif page == "📊 Торговые роботы":
             import sqlite3
             _stk_robot_running = False
     
-            _stk_result = subprocess.run(['systemctl', 'is-active', 'finlab-stocks-robot'], capture_output=True, text=True)
+            _stk_result = subprocess.run(['/usr/bin/systemctl', 'is-active', 'finlab-stocks-robot'], capture_output=True, text=True)
             _stk_robot_running = _stk_result.stdout.strip() == 'active'
     
             _stk_db_path = Path('/root/finlab/robots/stocks_robot.db')
@@ -5457,13 +5457,13 @@ elif page == "📊 Торговые роботы":
                     st.button("▶️ Старт", type="primary", use_container_width=True, key="stk_start_running", disabled=True)
                 else:
                     if st.button("▶️ Старт", type="primary", use_container_width=True, key="stk_start_stopped"):
-                        subprocess.run(['systemctl', 'start', 'finlab-stocks-robot'], capture_output=True)
+                        subprocess.run(['/usr/bin/systemctl', 'start', 'finlab-stocks-robot'], capture_output=True)
                         st.rerun()
     
             with col_stk_pause:
                 if _stk_robot_running:
                     if st.button("⏸️ Пауза", type="secondary", use_container_width=True, key="stk_pause_running"):
-                        subprocess.run(['systemctl', 'stop', 'finlab-stocks-robot'], capture_output=True)
+                        subprocess.run(['/usr/bin/systemctl', 'stop', 'finlab-stocks-robot'], capture_output=True)
                         st.warning("Робот на паузе.")
                         st.rerun()
                 else:
@@ -5478,7 +5478,7 @@ elif page == "📊 Торговые роботы":
                             _cursor_stop.execute('UPDATE stock_positions SET status="CLOSED", exit_time=?, exit_reason="MANUAL_STOP" WHERE status="OPEN"', (datetime.now().strftime('%Y-%m-%d %H:%M:%S'),))
                             _conn_stop.commit()
                             _conn_stop.close()
-                        subprocess.run(['systemctl', 'stop', 'finlab-stocks-robot'], capture_output=True)
+                        subprocess.run(['/usr/bin/systemctl', 'stop', 'finlab-stocks-robot'], capture_output=True)
                         st.error("Робот остановлен!")
                         st.rerun()
                 else:
@@ -5585,7 +5585,7 @@ elif page == "📊 Торговые роботы":
             _fut_robot_running = False
     
             # Проверяем через systemd
-            _fut_result = subprocess.run(['systemctl', 'is-active', 'finlab-futures-robot'], capture_output=True, text=True)
+            _fut_result = subprocess.run(['/usr/bin/systemctl', 'is-active', 'finlab-futures-robot'], capture_output=True, text=True)
             _fut_robot_running = _fut_result.stdout.strip() == 'active' 
     
             # БД робота фьючерсов
@@ -5622,13 +5622,13 @@ elif page == "📊 Торговые роботы":
                     st.button("▶️ Старт", type="primary", use_container_width=True, key="fut_start_running", disabled=True)
                 else:
                     if st.button("▶️ Старт", type="primary", use_container_width=True, key="fut_start_stopped"):
-                        subprocess.run(['systemctl', 'start', 'finlab-futures-robot'], capture_output=True)
+                        subprocess.run(['/usr/bin/systemctl', 'start', 'finlab-futures-robot'], capture_output=True)
                         st.rerun()
             
             with col_fut_pause:
                 if _fut_robot_running:
                     if st.button("⏸️ Пауза", type="secondary", use_container_width=True, key="fut_pause_running"):
-                        subprocess.run(['systemctl', 'stop', 'finlab-futures-robot'], capture_output=True)
+                        subprocess.run(['/usr/bin/systemctl', 'stop', 'finlab-futures-robot'], capture_output=True)
                         st.warning("Робот на паузе. Открытые позиции заморожены.")
                         st.rerun()
                 else:
@@ -5644,7 +5644,7 @@ elif page == "📊 Торговые роботы":
                             _cursor_stop.execute('UPDATE futures_positions SET status="CLOSED", exit_time=?, exit_reason="MANUAL_STOP" WHERE status="OPEN"', (datetime.now().strftime('%Y-%m-%d %H:%M:%S'),))
                             _conn_stop.commit()
                             _conn_stop.close()
-                        subprocess.run(['systemctl', 'stop', 'finlab-futures-robot'], capture_output=True)
+                        subprocess.run(['/usr/bin/systemctl', 'stop', 'finlab-futures-robot'], capture_output=True)
                         st.error("Робот остановлен! Все позиции закрыты.")
                         st.rerun()
                 else:
@@ -5820,7 +5820,7 @@ elif page == "📊 Торговые роботы":
             _alg_state_path = Path('/root/finlab/robots/futures_algopack_robot_state.json')
     
             # Статус робота
-            _alg_result = subprocess.run(['systemctl', 'is-active', 'finlab-futures-algopack'],
+            _alg_result = subprocess.run(['/usr/bin/systemctl', 'is-active', 'finlab-futures-algopack'],
                                          capture_output=True, text=True)
             _alg_running = _alg_result.stdout.strip() == 'active'
     
@@ -5870,7 +5870,7 @@ elif page == "📊 Торговые роботы":
             _alg_pid = None
             try:
                 _r_pid = subprocess.run(
-                    ['systemctl', 'show', '-p', 'MainPID', '--value', 'finlab-futures-algopack'],
+                    ['/usr/bin/systemctl', 'show', '-p', 'MainPID', '--value', 'finlab-futures-algopack'],
                     capture_output=True, text=True
                 )
                 _pid_str = _r_pid.stdout.strip()
@@ -5898,7 +5898,7 @@ elif page == "📊 Торговые роботы":
                 else:
                     if st.button("▶️ Старт", type="primary", use_container_width=True, key="alg_start"):
                         if not _alg_running:
-                            subprocess.run(['systemctl', 'start', 'finlab-futures-algopack'], capture_output=True)
+                            subprocess.run(['/usr/bin/systemctl', 'start', 'finlab-futures-algopack'], capture_output=True)
                         else:
                             _send_cmd('RESUME')
                         st.success("▶️ Старт отправлен")
@@ -6014,7 +6014,7 @@ elif page == "📊 Торговые роботы":
             _alg2_cmd_path = Path('/root/finlab/robots/futures_algopack_robot_v2_command.txt')
             _alg2_state_path = Path('/root/finlab/robots/futures_algopack_robot_v2_state.json')
     
-            _alg2_result = subprocess.run(['systemctl', 'is-active', 'finlab-futures-algopack-v2'],
+            _alg2_result = subprocess.run(['/usr/bin/systemctl', 'is-active', 'finlab-futures-algopack-v2'],
                                           capture_output=True, text=True)
             _alg2_running = _alg2_result.stdout.strip() == 'active'
     
@@ -6059,7 +6059,7 @@ elif page == "📊 Торговые роботы":
             _alg2_pid = None
             try:
                 _r2_pid = subprocess.run(
-                    ['systemctl', 'show', '-p', 'MainPID', '--value', 'finlab-futures-algopack-v2'],
+                    ['/usr/bin/systemctl', 'show', '-p', 'MainPID', '--value', 'finlab-futures-algopack-v2'],
                     capture_output=True, text=True
                 )
                 _pid2_str = _r2_pid.stdout.strip()
@@ -6086,7 +6086,7 @@ elif page == "📊 Торговые роботы":
                 else:
                     if st.button("▶️ Старт", type="primary", use_container_width=True, key="alg2_start"):
                         if not _alg2_running:
-                            subprocess.run(['systemctl', 'start', 'finlab-futures-algopack-v2'], capture_output=True)
+                            subprocess.run(['/usr/bin/systemctl', 'start', 'finlab-futures-algopack-v2'], capture_output=True)
                         else:
                             _send_cmd2('RESUME')
                         st.success("▶️ Старт v2 отправлен")
@@ -6201,7 +6201,7 @@ elif page == "📊 Торговые роботы":
             import json as _json_iv1
             from pathlib import Path as _P_iv1
     
-            _iv1_running = _sp_iv1.run(['systemctl', 'is-active', 'finlab-index-robot-v1'], capture_output=True, text=True).stdout.strip() == 'active'
+            _iv1_running = _sp_iv1.run(['/usr/bin/systemctl', 'is-active', 'finlab-index-robot-v1'], capture_output=True, text=True).stdout.strip() == 'active'
     
             _iv1_state_file = _P_iv1('/root/finlab/robots/robot_state_index_v1.json')
             _iv1_paused = True
@@ -6300,7 +6300,7 @@ elif page == "📊 Торговые роботы":
             _stk2_cmd_path = Path('/root/finlab/robots/tradestats_stocks_robot_command.txt')
             _stk2_state_path = Path('/root/finlab/robots/tradestats_stocks_robot_state.json')
     
-            _stk2_result = subprocess.run(['systemctl', 'is-active', 'finlab-stocks-tradestats'],
+            _stk2_result = subprocess.run(['/usr/bin/systemctl', 'is-active', 'finlab-stocks-tradestats'],
                                           capture_output=True, text=True)
             _stk2_running = _stk2_result.stdout.strip() == 'active'
     
@@ -6345,7 +6345,7 @@ elif page == "📊 Торговые роботы":
             _stk2_pid = None
             try:
                 _rs2_pid = subprocess.run(
-                    ['systemctl', 'show', '-p', 'MainPID', '--value', 'finlab-stocks-tradestats'],
+                    ['/usr/bin/systemctl', 'show', '-p', 'MainPID', '--value', 'finlab-stocks-tradestats'],
                     capture_output=True, text=True
                 )
                 _pids2_str = _rs2_pid.stdout.strip()
@@ -6372,7 +6372,7 @@ elif page == "📊 Торговые роботы":
                 else:
                     if st.button("▶️ Старт", type="primary", use_container_width=True, key="stk2_start"):
                         if not _stk2_running:
-                            subprocess.run(['systemctl', 'start', 'finlab-stocks-tradestats'], capture_output=True)
+                            subprocess.run(['/usr/bin/systemctl', 'start', 'finlab-stocks-tradestats'], capture_output=True)
                         else:
                             _send_cmd_stk2('RESUME')
                         st.success("▶️ Старт отправлен")
