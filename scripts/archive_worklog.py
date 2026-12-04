@@ -11,7 +11,7 @@ from pathlib import Path
 from datetime import datetime
 
 WORKLOG = Path('/root/finlab/WORK_LOG.md')
-CUTOFF_DATE = '2026-10-01'  # дата отсечки
+CUTOFF_DATE = '2026-11-17'  # дата отсечки
 ARCHIVE_DIR = Path('/root/finlab/archive')
 ARCHIVE_DIR.mkdir(exist_ok=True)
 
