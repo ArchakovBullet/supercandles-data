@@ -23,7 +23,7 @@ CANDLES = ROOT / 'data' / 'candles'
 CONFIG = ROOT / 'FinLabPy' / 'My_Indicators' / 'pairs_config.json'
 QUARANTINE_STATE = ROOT / 'logs' / 'pairs_quarantine_state.json'
 
-DEAD_TICKERS = {"IN","PIKK","BY","RF","UT","I2"}  # мёртвые тикеры (не торгуются, freshness-шум)
+DEAD_TICKERS = {"92", "95", "AF", "AK", "AL", "AN", "AS", "BB", "BD", "BM", "BR", "BS", "BT", "BZ", "CA", "CC", "CE", "CF", "CI", "CK", "CM", "CR", "CS", "DJ", "DL", "DR", "DX", "EA", "ED", "EH", "EM", "ER", "ET", "Eu", "FE", "FF", "FL", "FN", "FS", "GK", "GL", "GN", "GU", "GZ", "HK", "HO", "HS", "HX", "HY", "IB", "IP", "IR", "IS", "IV", "JD", "JP", "KC", "KM", "KR", "KZ", "LD", "LE", "LT", "MA", "MC", "ME", "MG", "MM", "MN", "MT", "MV", "MX", "MY", "N2", "NA", "NC", "ND", "NG", "NM", "NO", "NR", "NV", "OG", "OJ", "ON", "PH", "PS", "PX", "R2", "RA", "RB", "RI", "RL", "RM", "RN", "RQ", "RT", "RU", "S0", "S1", "S2", "S3", "SA", "SC", "SD", "SF", "SG", "SI", "SK", "SN", "SO", "SP", "SQ", "SR", "SS", "SX", "SZ", "Su", "TB", "TC", "TL", "TN", "TO", "TP", "TS", "TT", "TX", "TY", "UC", "UM", "VB", "VI", "VK", "W4", "WT", "WU", "XI", "XR", "YD", "ZC"}  # мёртвые тикеры (не торгуются, freshness-шум)
 
 
 def get_freshness():

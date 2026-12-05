@@ -443,6 +443,32 @@ def init_db():
         )
     ''')
     
+
+    # Таблица сигналов
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS signals (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            pair_name TEXT NOT NULL,
+            base_pair TEXT NOT NULL,
+            timeframe TEXT NOT NULL,
+            time TEXT NOT NULL,
+            z REAL,
+            corr REAL,
+            beta REAL,
+            spread_trend REAL,
+            signal_type TEXT,
+            status TEXT NOT NULL,
+            reason TEXT,
+            ml_proba REAL,
+            entry_z_rule REAL,
+            exit_z_rule REAL,
+            price_a REAL,
+            price_b REAL
+        )
+    ''')
+    cursor.execute('CREATE INDEX IF NOT EXISTS idx_signals_time ON signals(time)')
+    cursor.execute('CREATE INDEX IF NOT EXISTS idx_signals_pair ON signals(pair_name)')
+    cursor.execute('CREATE INDEX IF NOT EXISTS idx_signals_status ON signals(status)')
     conn.commit()
     conn.close()
     print("✅ БД инициализирована")
