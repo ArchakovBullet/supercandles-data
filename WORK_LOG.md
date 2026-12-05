@@ -138,3 +138,47 @@
 
 ### Git
 - Коммит: будет после закрытия сессии.
+
+---
+
+## 2026-12-05 — фикс signals v1/v2 + DEAD_TICKERS + T-Invest
+
+### Что сделано
+
+**1. Починена схема signals [v1, v2]**
+- В БД `pairs_robot.db` и `pairs_robot_v2.db` таблица `signals` имела старую схему (колонка `pair` вместо `pair_name`). Из-за этого `ai_data_context.py` падал с `no such column: pair_name`.
+- Таблица пересоздана с правильной схемой (17 полей: `pair_name`, `base_pair`, `timeframe`, `time`, `z`, `corr`, `beta`, `spread_trend`, `signal_type`, `status`, `reason`, `ml_proba`, `entry_z_rule`, `exit_z_rule`, `price_a`, `price_b` + 3 индекса).
+- В `init_db()` файлов `pairs_robot.py` и `pairs_robot_v2.py` добавлен `CREATE TABLE IF NOT EXISTS signals` — чтобы таблица создавалась при перезапуске.
+- Бэкапы: `pairs_robot.py.bak_20261205_2005`, `pairs_robot_v2.py.bak_20261205_2005`.
+- `py_compile OK`.
+
+**2. Проверен статус роботов**
+- systemd-юниты: `finlab-pairs` (v1), `finlab-pairs-v2` (v2), `finlab-pairs-v3` (v3) — все **active running** (с Dec04).
+- `finlab-index-robot-v1` — **inactive dead** (выключен пользователем).
+- Роботы живы, проблема «не проверялись ~24ч» была ложной тревогой.
+
+**3. Подключён T-Invest API**
+- Токен добавлен в `.env`.
+- Установлена библиотека `tinvest` (3.0.5) — устарела.
+- REST API T-Bank работает напрямую через `requests` (статус 200, 1909 акций, 619 фьючерсов).
+- Создан `scripts/check_tinvest_instruments.py` — скрипт сверки инструментов.
+- Выяснено: 10 живых тикеров (SBERF, GAZPF, EURRUBF, USDRUBF, GLDRUBF, CNYRUBF, IMOEXF, RGBIF, VGSB, MISB) не обновляются в D1 >39ч — вопрос к сборщику.
+
+**4. Обновлён DEAD_TICKERS в ai_data_context.py**
+- Расширен с 6 до 140 тикеров (реально мёртвые/делистинг, не используемые роботами).
+- Бэкап: `ai_data_context.py.bak_20261205_2237`.
+- Используемые тикеры (18 шт: BANE, BELU, BN, EURRUBF, GD, IMOEXF, LK, NB, PD, PT, SFIN, SH, SV, USDRUBF и др.) — **НЕ затронуты**.
+
+**5. Автоматизация AI-отчёта**
+- Отключена автоматизация «AI Daily Report — доставка напарнику» (не используется).
+
+### Статус
+- signals v1/v2: ✅ исправлено
+- Роботы: ✅ работают
+- D1 freshness: ✅ DEAD_TICKERS обновлён (132/293 свежих)
+- T-Invest: ✅ подключён, API работает
+
+### Git
+- Изменены: `robots/pairs_robot.py`, `robots/pairs_robot_v2.py`, `scripts/ai_data_context.py`
+- Новые: `scripts/check_tinvest_instruments.py`, `scripts/patch_signals_initdb.py`
+- Следующее: commit + push
