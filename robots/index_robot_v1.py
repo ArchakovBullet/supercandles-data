@@ -247,6 +247,14 @@ def main():
         elif cmd == "RESUME":
             st["paused"] = False; save_state(st); log("CMD: RESUME")
         elif cmd == "STOP":
+            log("CMD: STOP — закрываю открытые позиции...")
+            for _pos in get_open_positions():
+                _pid, _ticker = _pos[0], _pos[1]
+                _df = load_d1(_ticker)
+                if _df is not None and len(_df) > 0:
+                    _last = _df.iloc[-1]
+                    close_position(_pid, float(_last["close"]), float(_last["sector"]), 0, "STOP")
+                    log(f"  закрыта {_ticker} pid={_pid}")
             st["running"] = False; st["paused"] = True; save_state(st); log("CMD: STOP — выход")
             return
         if not st.get("running", True):

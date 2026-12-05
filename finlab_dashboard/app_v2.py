@@ -6228,13 +6228,19 @@ elif page == "📊 Торговые роботы":
                     except Exception as _e: st.error(f"cmd: {_e}")
                     st.rerun()
             with _c3:
-                if st.button("⏹️ Стоп", key="iv1_stop"):
-                    try: _iv1_cmd_file.write_text("STOP")
+                if st.button("⏹️ Стоп", key="iv1_stop", disabled=(not _iv1_running)):
+                    try:
+                        _iv1_cmd_file.write_text("STOP")
+                        _sp_iv1.run(['/usr/bin/systemctl', 'stop', 'finlab-index-robot-v1'], capture_output=True)
                     except Exception as _e: st.error(f"cmd: {_e}")
                     st.rerun()
-    
-            st.caption(f"Сервис: {'active' if _iv1_running else 'inactive'} | paused={_iv1_paused} | last_check={_iv1_updated}")
-    
+            if _iv1_running and not _iv1_paused:
+                st.success(f"🟢 Робот работает (paused=False). last_check: {_iv1_updated}")
+            elif _iv1_running and _iv1_paused:
+                st.warning(f"🟡 Робот на паузе (paused=True). last_check: {_iv1_updated}")
+            else:
+                st.error("🔴 Робот остановлен")
+            
             _iv1_db = _P_iv1('/root/finlab/robots/index_robot_v1.db')
             if _iv1_db.exists():
                 _conn_iv1 = _sq_iv1.connect(str(_iv1_db))
