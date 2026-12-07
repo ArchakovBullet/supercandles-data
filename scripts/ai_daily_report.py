@@ -101,6 +101,24 @@ def call_vsegpt(model, system_prompt, user_content, api_key):
     return r
 
 
+def push_report_to_git(out_path, subject):
+    """git add + commit + push отчёта в корне ROOT."""
+    try:
+        subprocess.run(["git", "-C", str(ROOT), "add", str(out_path.relative_to(ROOT))],
+                       check=True, capture_output=True)
+        subprocess.run(["git", "-C", str(ROOT), "commit", "-m", f"AI Report: {subject}"],
+                       check=True, capture_output=True)
+        subprocess.run(["git", "-C", str(ROOT), "push", "origin"],
+                       check=True, capture_output=True)
+        print(f"✅ Pushed to git: {subject}")
+    except subprocess.CalledProcessError as e:
+        stderr = e.stderr.decode() if e.stderr else str(e)
+        if "nothing to commit" in stderr:
+            print(f"⏭️  Git: nothing to commit ({subject})")
+        else:
+            print(f"❌ Git push error ({subject}): {stderr[:200]}")
+
+
 def send_vk(subject, body):
     """VK-fallback при ошибке email."""
     vk_token = os.getenv('VK_TOKEN', '')
@@ -120,6 +138,7 @@ def send_vk(subject, body):
     except Exception as e:
         print(f'❌ VK ошибка: {e}')
         return False
+
 
 
 def send_email(subject, body, email_from, email_pass, email_to):
@@ -364,6 +383,7 @@ def main():
     out_path = OUT_DIR / f'{ts}.md'
     with open(out_path, 'w', encoding='utf-8') as f:
         f.write(answer)
+    push_report_to_git(out_path, f"Daily Report {ts}")
     print(f'✅ Сохранено: {out_path}')
 
     if not args.no_email and email_from and email_pass:
@@ -376,11 +396,61 @@ def main():
             print('📤 Пробую VK-fallback...')
             if send_vk(subject, answer):
                 print('✅ VK-fallback отправлен')
+    
+        # === OpenWebUI note для AI-напарника ===
+    send_to_openwebui_note(answer)
 
     print()
     print('=' * 60)
     print(answer)
+def send_to_openwebui_note(content, title=None):
+    """Отправляет отчёт в заметку OpenWebUI, чтобы AI-напарник прочитал автоматически."""
+    api_key = os.getenv('OPENWEBUI_API_KEY', '')
+    ow_url = 'http://localhost:3000'
+    if not api_key:
+        print('⚠️ OPENWEBUI_API_KEY не задан, пропускаю note')
+        return
 
+    ts = datetime.now().strftime('%Y-%m-%d')
+    note_title = title or f'AI Daily Report {ts}'
+
+    # Сначала ищем существующую заметку с таким же заголовком
+    try:
+        # OpenWebUI API: создаём/обновляем заметку
+        r = requests.post(
+            f'{ow_url}/api/v1/notes/create',
+            headers={
+                'Authorization': f'Bearer {api_key}',
+                'Content-Type': 'application/json',
+            },
+            json={
+                'title': note_title,
+                'data': {'content': {'md': content,},},
+            },
+            timeout=15,
+        )
+        if r.status_code in (200, 201):
+            print(f'✅ Note "{note_title}" отправлен в OpenWebUI')
+        else:
+            # fallback: пробуем старый endpoint
+            r2 = requests.post(
+                f'{ow_url}/api/v1/notes/create',
+                headers={
+                    'Authorization': f'Bearer {api_key}',
+                    'Content-Type': 'application/json',
+                },
+                json={
+                    'title': note_title,
+                    'data': {'content': {'md': content,},},
+                },
+                timeout=15,
+            )
+            if r2.status_code in (200, 201):
+                print(f'✅ Note "{note_title}" отправлен (fallback)')
+            else:
+                print(f'⚠️ OpenWebUI note: HTTP {r.status_code}, fallback: {r2.status_code}')
+    except Exception as e:
+        print(f'❌ OpenWebUI note error: {e}')
 
 if __name__ == '__main__':
     main()

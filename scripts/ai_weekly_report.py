@@ -101,6 +101,24 @@ def call_vsegpt(model, system_prompt, user_content, api_key):
     )
 
 
+def push_report_to_git(out_path, subject):
+    """git add + commit + push отчёта в корне ROOT."""
+    try:
+        subprocess.run(["git", "-C", str(ROOT), "add", str(out_path.relative_to(ROOT))],
+                       check=True, capture_output=True)
+        subprocess.run(["git", "-C", str(ROOT), "commit", "-m", f"AI Report: {subject}"],
+                       check=True, capture_output=True)
+        subprocess.run(["git", "-C", str(ROOT), "push", "origin"],
+                       check=True, capture_output=True)
+        print(f"✅ Pushed to git: {subject}")
+    except subprocess.CalledProcessError as e:
+        stderr = e.stderr.decode() if e.stderr else str(e)
+        if "nothing to commit" in stderr:
+            print(f"⏭️  Git: nothing to commit ({subject})")
+        else:
+            print(f"❌ Git push error ({subject}): {stderr[:200]}")
+
+
 def send_email(subject, body, email_from, email_pass, email_to):
     import socket
     # Форсируем IPv4 (сервер без глобального IPv6)
@@ -117,6 +135,38 @@ def send_email(subject, body, email_from, email_pass, email_to):
     finally:
         socket.getaddrinfo = _orig
 
+
+
+def send_to_openwebui_note(content, title=None):
+    """Отправляет отчёт в заметку OpenWebUI, чтобы AI-напарник прочитал автоматически."""
+    api_key = os.getenv('OPENWEBUI_API_KEY', '')
+    ow_url = 'http://localhost:3000'
+    if not api_key:
+        print('⚠️ OPENWEBUI_API_KEY не задан, пропускаю note')
+        return
+
+    ts = datetime.now().strftime('%Y-%m-%d')
+    note_title = title or f'AI Weekly Report {ts}'
+
+    try:
+        r = requests.post(
+            f'{ow_url}/api/v1/notes/create',
+            headers={
+                'Authorization': f'Bearer {api_key}',
+                'Content-Type': 'application/json',
+            },
+            json={
+                'title': note_title,
+                'data': {'content': {'md': content,},},
+            },
+            timeout=15,
+        )
+        if r.status_code in (200, 201):
+            print(f'✅ Note "{note_title}" отправлен в OpenWebUI')
+        else:
+            print(f'⚠️ OpenWebUI note: HTTP {r.status_code}')
+    except Exception as e:
+        print(f'⚠️ OpenWebUI note error: {e}')
 
 def main():
     ap = argparse.ArgumentParser()
@@ -331,6 +381,8 @@ def main():
     out_path = OUT_DIR / f'{ts}.md'
     with open(out_path, 'w', encoding='utf-8') as f:
         f.write(answer)
+    push_report_to_git(out_path, f'Weekly Report {ts}')
+    send_to_openwebui_note(answer, f'AI Weekly Report {ts}')
     print(f'✅ Сохранено: {out_path}')
 
     if not args.no_email and email_from and email_pass:
