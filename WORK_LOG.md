@@ -365,3 +365,22 @@ Git: коммиты 3931c28, becc36c, e06b7ed, 13e9ca8, 469b334 (futoi-data).
 - index_v1: ⏸️ выключен пользователем
 - BANE-BN_M10: ⚠️ last_optimized 23.08 — кандидат на WF (не трогать без WF)
 - trades_history: пуст (рынок)
+
+2026-12-16 (вечер) — INDEX_V1: КНОПКА «СТАРТ» В ДАШБОРДЕ НЕ ЗАПУСКАЛА РОБОТА
+Контекст: index_v1 был inactive (dead) с 05.12. Кнопка «Старт» в дашборде не запускала.
+
+Что выяснено:
+- Кнопка «Старт» (app_v2.py, ~6219) только писала RESUME в robot_command_index_v1.txt, но НЕ вызывала systemctl start. Робот inactive — файл-команду не читает → не запускается.
+- Кнопка «Стоп» (6231) — корректна: STOP + systemctl stop.
+- Кнопка «Пауза» (6225) — корректна: PAUSE (робот жив, читает файл).
+- Робот запущен вручную: systemctl start finlab-index-robot-v1 → active (running), paused=false.
+- Лог: SBER/GAZP: недостаточно данных для z-score (D1-история < 60 дней) — ожидаемо, сделок нет.
+
+Фикс:
+- Кнопка «Старт»: добавлен systemctl start finlab-index-robot-v1 (если not running) + RESUME.
+- Дашборд перезапущен.
+
+Статус:
+- index_v1: ✅ active (running), paused=false
+- Кнопка «Старт»: ✅ исправлена (systemctl start + RESUME)
+- z-score: ⏳ D1-история < 60 дней (ожидаемо)

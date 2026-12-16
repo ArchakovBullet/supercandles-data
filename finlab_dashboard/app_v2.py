@@ -6219,7 +6219,10 @@ elif page == "📊 Торговые роботы":
             _c1, _c2, _c3 = st.columns(3)
             with _c1:
                 if st.button("▶️ Старт", key="iv1_start", disabled=(_iv1_running and not _iv1_paused)):
-                    try: _iv1_cmd_file.write_text("RESUME")
+                    try:
+                        if not _iv1_running:
+                            _sp_iv1.run(['/usr/bin/systemctl', 'start', 'finlab-index-robot-v1'], capture_output=True)
+                        _iv1_cmd_file.write_text("RESUME")
                     except Exception as _e: st.error(f"cmd: {_e}")
                     st.rerun()
             with _c2:
