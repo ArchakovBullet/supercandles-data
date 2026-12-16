@@ -345,3 +345,23 @@
 - v1 H4 после 20:00: [RESULT — вставить после проверки]
 
 Git: коммиты 3931c28, becc36c, e06b7ed, 13e9ca8, 469b334 (futoi-data).
+
+2026-12-16 (вечер) — РАЗБОР ОТЧЁТОВ W50/DAILY: FRESHNESS, EXPIRY, BANE-BN
+Контекст: Разбор Weekly W50 и Daily 15.12. Выявлены особенности, не баги.
+
+Что выяснено:
+- BN, NB, GD, SV — ФЬЮЧЕРСЫ (не акции). Пары BANE-BN_M10, BELU-NB_M10 — «акция + фьючерс».
+- is_expiring_soon для BN/NB — КОРРЕКТНО (фьючерс экспирится 17.12, days_left=1 <= 2 → блокировка входа). НЕ баг, а дизайн.
+- BANE-BN_M10: enabled=True, best_params entry_z=1.8, last_optimized=2026-08-23 (4 мес без переоптимизации). Кандидат на WF.
+- get_freshness (ai_data_context.py): считал по mtime, total включал DEAD_TICKERS. Исправлено: считает по `end`, total без DEAD.
+- Freshness после фикса: M10 150/153 (было 150/293), oldest по end ~362ч (UT). Stale M10 по end = 11 (7 dead + 4 alive: UT, TORS, I2, BY).
+- Stale D1 по end = 10 (UT, HK, TO, SD, CF, I2, JD, KZ, OG, BY). Аналогично M10.
+- index_v1 — выключен пользователем (Стоп). divergence/z=null не анализируем.
+- trades_history пуст — следствие: M10-пары блокируются по expiry фьючерса, H4-пары — z/corr не дотягивают. Рынок, не баг.
+
+Статус:
+- is_expiring_soon: ✅ корректен (не баг)
+- get_freshness: ✅ исправлен (по end, total без DEAD)
+- index_v1: ⏸️ выключен пользователем
+- BANE-BN_M10: ⚠️ last_optimized 23.08 — кандидат на WF (не трогать без WF)
+- trades_history: пуст (рынок)

@@ -35,15 +35,23 @@ def get_freshness():
         if not files:
             result[tf] = {'total': 0, 'fresh': 0, 'oldest_h': None}
             continue
-        total = len(files)
+        total = 0
         fresh = 0
         oldest = 0
         for f in files:
             stem = f.stem.split('_')[0]
             if stem in DEAD_TICKERS:
                 continue
-            mtime = datetime.fromtimestamp(f.stat().st_mtime)
-            age_h = (now - mtime).total_seconds() / 3600
+            total += 1
+            try:
+                _df = __import__('pandas').read_parquet(f)
+                _last = __import__('pandas').to_datetime(_df['end']).max() if 'end' in _df.columns else None
+            except Exception:
+                _last = None
+            if _last is None:
+                age_h = (now - datetime.fromtimestamp(f.stat().st_mtime)).total_seconds() / 3600
+            else:
+                age_h = (now - _last).total_seconds() / 3600
             if age_h < 25:
                 fresh += 1
             oldest = max(oldest, age_h)
