@@ -321,3 +321,27 @@
 1. Проверить, что cron-задачи push-скриптов работают через SSH (запустятся автоматически).
 2. Продолжить работу над роботами и сборщиками.
 3. Проверить, что ВК-бот больше не присылает ошибки push.
+
+2026-12-16 — АУДИТ ПОСЛЕ ПОНЕДЕЛЬНИКА: SSH REMOTE, PUSH DATA, KEYRING, .GITIGNORE
+Контекст: Плановая проверка после переключения на SSH (07.12) и запуска сборщиков. Выявлены и исправлены несколько багов.
+
+Что сделано:
+- SSH remote: /root/finlab переключён на git@github.com:ArchakovBullet/supercandles-data.git. Ключ id_ed25519_github работает (ssh -T → Hi ArchakovBullet!).
+- push_supercandles_data.sh: удалена строка git remote set-url https://... (перезаписывала remote на HTTPS при каждом запуске).
+- push_futoi_data.sh: переписан на SSH + clone /root/futoi-data. FutOI push работает (469b334).
+- push_candles_data.sh / push_supercandles_data.sh: реально запушили данные (e06b7ed — 1041 candles, 13e9ca8 — 133 supercandles). Ранее были no-op из-за data/ в .gitignore.
+- .gitignore: data/ → data/* + !data/candles/ + !data/supercandles/ + !data/candles/*.parquet + !data/supercandles/*.parquet. logs/*.json добавлены в ignore, 4 state-файла убраны из индекса (git rm --cached).
+- keyring_pass.cfg: удалён дубль token0 (configparser больше не падает с DuplicateOptionError). MOEXPy: [token0, en3].
+- check_collector_logs.py: добавлен r'modified:' в IGNORE_PATTERNS (git status lines больше не алертят).
+- v1 H4: H4/D1 не тронуты (0 modified), v1 не пострадает. Проверка is_tf_fresh(H4) после 20:00 — см. отдельную запись.
+
+Статус:
+- SSH remote: ✅
+- push candles/supercandles/futoi: ✅
+- keyring dedup: ✅
+- .gitignore: ✅
+- check_collector_logs: ✅
+- candles modified (235: 214 M10 + 21 H1): штатно, cron закоммитит завтра в 18:00. H4/D1 — 0 modified.
+- v1 H4 после 20:00: [RESULT — вставить после проверки]
+
+Git: коммиты 3931c28, becc36c, e06b7ed, 13e9ca8, 469b334 (futoi-data).
