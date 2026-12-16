@@ -1,6 +1,5 @@
 #!/bin/bash
 cd /root/finlab/data/supercandles
-git remote set-url origin https://github.com/ArchakovBullet/supercandles-data.git 2>/dev/null
 git config user.email "archakov@finlab.ru"
 git config user.name "FinLabPy Bot"
 git add *.parquet

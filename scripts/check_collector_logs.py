@@ -37,6 +37,7 @@ IGNORE_PATTERNS = [
     r'Bad request version',         # TLS на HTTP-порт
     r'Bad request syntax',          # бинарный мусор
     r'Unsupported method.*CONNECT', # прокси-сканеры
+    r'modified:',                    # git status lines
 ]
 
 def load_state():

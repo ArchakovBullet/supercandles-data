@@ -28,8 +28,12 @@ __pycache__/
 MOEXPy/
 
 # Data
-data/
+data/*
+!data/candles/
+!data/supercandles/
 *.parquet
+!data/candles/*.parquet
+!data/supercandles/*.parquet
 
 # Server scripts (do not push)
 diary-temp/
@@ -103,3 +107,4 @@ robots/robot_state_index_v1.json
 !logs/
 !logs/ai_daily/
 !logs/ai_weekly/
+
