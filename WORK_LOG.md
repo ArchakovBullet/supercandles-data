@@ -465,3 +465,17 @@ Cron: */10 7-20 * * * — tinvest_candles_collector.py (candles_collector.py —
 - NOT_FOUND: ✅ skip (не спам)
 - Контракты: ✅ обновлены
 - Роботы: ✅ видят свежие данные T-Invest
+
+2026-12-17 (вечер) — INDEX_V1: ЗАГРУЖЕНА D1-ИСТОРИЯ, Z-SCORE РАБОТАЕТ
+Контекст: index_v1 писал «недостаточно данных для z-score» (D1-история 43 строки < 60).
+
+Что сделано:
+- Загружена D1-история из T-Invest: SBER 1891 строк (2020–2026), GAZP 1891, MOEXFN 898 (2023–2026).
+- index_v1 перезапущен — z-score считается: SBER z=-1.21 (divergence=False), GAZP z=-0.99 (divergence=True).
+- Вход не происходит: GAZP |z|=0.99 < min_entry_z=1.0 (не дотянул), SBER divergence=False.
+- Робот работает корректно — ждём, когда z дойдёт до порога.
+
+Статус:
+- D1-история: ✅ загружена (SBER/GAZP 1891, MOEXFN 898)
+- index_v1: ✅ z-score считается, divergence определяется
+- Вход: ⏳ ждём |z| >= 1.0 при divergence=True
