@@ -112,3 +112,11 @@ robots/robot_state_index_v1.json
 logs/*.json
 
 robot_command_*.txt
+
+# oikb / knowledge base
+.oikb.yaml
+.oikbignore
+WORKLOG.md
+scripts/IDEAS.md
+scripts/README.md
+scripts/WORKLOG.md

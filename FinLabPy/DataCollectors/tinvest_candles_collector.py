@@ -21,6 +21,8 @@ LOG_FILE = ROOT / 'logs' / 'tinvest_candles_collector.log'
 logging.basicConfig(level=logging.INFO, format='%(asctime)s | %(levelname)s | %(message)s',
                     handlers=[logging.FileHandler(LOG_FILE), logging.StreamHandler()])
 log = logging.getLogger(__name__)
+logging.getLogger('t_tech').setLevel(logging.WARNING)
+logging.getLogger('grpc').setLevel(logging.WARNING)
 
 TF_MAP = {
     'M10': CandleInterval.CANDLE_INTERVAL_10_MIN,

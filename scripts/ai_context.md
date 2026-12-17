@@ -55,7 +55,7 @@
 ## Инфраструктура
 - VK-бот: алерты (freshness, memory, contracts, collector logs). check_* в cron.
 - DeepSeek (VseGPT): анализ логов, гипотезы. scripts/ai_diagnostic.py.
-- HTTP: http://159.194.219.117:8888 — только README.md + WORK_LOG.md.
+- HTTP: http://91.132.188.99:8888 — только README.md + WORK_LOG.md.
 - Email: Yandex SMTP — для отчётов.
 
 ## ИЗВЕСТНЫЕ ФАКТЫ — НЕ СЧИТАТЬ АНОМАЛИЯМИ
@@ -103,3 +103,7 @@
 3. Если EXECUTED, но positions/trades пусты — проверь open_failed (шорт запрещён).
 4. corr_gate применяется к СИГНАЛАМ, не к enabled.
 5. Если данных нет — пиши «нет данных», не додумывай.
+
+
+## WORK_LOG
+- WORK_LOG.md — живая история (читать первым после README). Содержит все записи, включая 16.12.2026 (SSH remote, push data, keyring, .gitignore, get_freshness, кнопка Старт index_v1, план миграции на Beget).
