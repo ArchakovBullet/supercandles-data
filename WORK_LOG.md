@@ -448,3 +448,20 @@ Git: коммиты 3931c28, becc36c, e06b7ed, 13e9ca8, 469b334 (futoi-data).
 - RVI: ✅ не используется активными роботами
 
 Cron: */10 7-20 * * * — tinvest_candles_collector.py (candles_collector.py — fallback, закомментирован).
+
+2026-12-17 (вечер) — T-INVEST COLLECTOR: ФИНАЛЬНЫЕ ФИКСЫ
+Контекст: T-Invest collector запущен, выявлены и исправлены ошибки.
+
+Что исправлено:
+- 'begin' KeyError (BY, CS, H4): старый parquet без begin/end — перезаписывается.
+- NOT_FOUND 50002 (TR): TR — фьючерс, которого нет в T-Invest (есть только TRXUSDF/TRXUSDperpA). Исключён из маппинга.
+- Контракты: обновлён contract_cache.json (GDH7, SVZ6, NBZ6, PDH7, BNH7, PTH7, LKH7) — ближайший/следующий по экспирации.
+- NOT_FOUND: логируется тикер + skip (не спам VK).
+- Роботы: pairs_robot (v1) видит свежие данные (is_tf_fresh M10 → True). Фильтры time/new_contract блокируют вход (норма).
+
+Статус:
+- tinvest_candles_collector.py: ✅ работает (M10/H1/H4/D1, акции + фьючерсы)
+- TR: ✅ исключён (нет в T-Invest)
+- NOT_FOUND: ✅ skip (не спам)
+- Контракты: ✅ обновлены
+- Роботы: ✅ видят свежие данные T-Invest

@@ -49,6 +49,8 @@ def build_mapping(client, stocks, futures, cc):
         if t in shares:
             mapping[t] = shares[t]
     for t in futures:
+        if t == 'TR':
+            continue  # TR нет в T-Invest
         code = cc.get(t, {}).get('code')
         if code:
             mapping[t] = f'{code}_SPBFUT'
@@ -139,9 +141,13 @@ def main():
                     new_df = pd.DataFrame(rows)
                     if path.exists():
                         old = pd.read_parquet(path)
-                        old['begin'] = pd.to_datetime(old['begin'], errors='coerce')
-                        old['end'] = pd.to_datetime(old['end'], errors='coerce')
-                        df = pd.concat([old, new_df]).drop_duplicates(subset=['begin']).sort_values('begin')
+                        if 'begin' not in old.columns or 'end' not in old.columns:
+                            log.warning(f'{ticker} {tf}: старый parquet без begin/end — перезаписываем')
+                            df = new_df
+                        else:
+                            old['begin'] = pd.to_datetime(old['begin'], errors='coerce')
+                            old['end'] = pd.to_datetime(old['end'], errors='coerce')
+                            df = pd.concat([old, new_df]).drop_duplicates(subset=['begin']).sort_values('begin')
                     else:
                         df = new_df
                     df['begin'] = pd.to_datetime(df['begin'], errors='coerce')
@@ -152,9 +158,13 @@ def main():
                     err_state.pop(f'{ticker}_{tf}', None)
                 except Exception as e:
                     key = f'{ticker}_{tf}'
+                    err_str = str(e)
+                    if 'NOT_FOUND' in err_str:
+                        log.warning(f'{ticker} {tf}: NOT_FOUND (контракт истёк/сменён) — skip')
+                        continue
                     if key not in err_state:
                         msg = (f'⚠️ T-Invest ошибка | {now_msk:%d.%m %H:%M} | '
-                               f'{ticker} | {tf} | {str(e)[:120]}')
+                               f'{ticker} | {tf} | {err_str[:120]}')
                         log.error(msg)
                         new_errors.append(msg)
                         err_state[key] = now_msk.strftime('%Y-%m-%d %H:%M:%S')
