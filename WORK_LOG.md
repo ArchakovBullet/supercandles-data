@@ -409,3 +409,20 @@ Git: коммиты 3931c28, becc36c, e06b7ed, 13e9ca8, 469b334 (futoi-data).
 - Своя копия в GitHub (SQLite, конфиги, WORK_LOG) — главный парашют, не зависящий от Beget.
 
 Статус: миграция отложена на 17.12.2026 (решение пользователя). Дедлайн — ~7 января 2027.
+
+2026-12-17 — НАСТРОЕНА БАЗА ЗНАНИЙ OPEN WEBUI (oikb)
+Контекст: DeepSeek не видел записи WORK_LOG за 16.12 — база знаний не синхронизирована.
+
+Что сделано:
+- API Keys включены, новый ключ sk-1c18... (работает, curl → 200).
+- oikb config: ключ в /root/.config/oikb/config.yaml (600), история терминала очищена.
+- База знаний "FinLab Project" (ID be6bdcd5-91ab-42b7-8fc8-aeae2873a3c1) очищена (reset).
+- Загружены: scripts/ (198 файлов), WORKLOG.md, README.md, IDEAS.md (копии в scripts/).
+- total: 30, pending: 0.
+- Настроена автосинхронизация (cron: oikb sync ./scripts каждый час).
+- DeepSeek видит все 4 записи за 16.12.2026.
+
+Статус:
+- База знаний: ✅ WORKLOG, README, IDEAS, scripts/ (30 файлов)
+- DeepSeek: ✅ видит записи 16.12
+- Автосинхронизация: ✅ cron
