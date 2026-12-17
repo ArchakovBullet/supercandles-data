@@ -426,3 +426,25 @@ Git: коммиты 3931c28, becc36c, e06b7ed, 13e9ca8, 469b334 (futoi-data).
 - База знаний: ✅ WORKLOG, README, IDEAS, scripts/ (30 файлов)
 - DeepSeek: ✅ видит записи 16.12
 - Автосинхронизация: ✅ cron
+
+2026-12-17 (вечер) — T-INVEST COLLECTOR: СВЕЧИ ОТ T-ИНВЕСТИЦИЙ
+Контекст: роботы на MOEX используют data/candles/ (MOEX ISS). T-Invest — свежее, без stale.
+
+Что сделано:
+- Установлен t-tech-investments 1.51.0 (tinkoff-investments заблокирован в PyPI).
+- Создан FinLabPy/DataCollectors/tinvest_candles_collector.py:
+  - Маппинг: акции → FIGI (137/138, PIKK отсутствует), фьючерсы → {code}_SPBFUT (contract_cache.json).
+  - Инкрементальный кэш (последняя end из parquet).
+  - Конвертер: Quotation → float, time UTC → begin/end МСК, формат как candles_collector.py.
+  - VK-уведомления при ошибках (время, тикер, ТФ, ошибка) с дедупликацией.
+  - Пауза 0.1с (обход лимита 600/мин).
+- Фикс D1: приведение begin/end к datetime64[ns] (устранена Expected bytes, got Timestamp).
+- RVI: используется в futures_algopack_robot_v2 (DEAD) и tradestats_stocks_robot (DEAD). Активные pairs v1/v2/v3 RVI не используют — оставляем.
+
+Статус:
+- tinvest_candles_collector.py: ✅ работает (M10/H1/H4/D1, акции + фьючерсы)
+- D1 ошибка: ✅ исправлена
+- RESOURCE_EXHAUSTED: ✅ обход (пауза)
+- RVI: ✅ не используется активными роботами
+
+Cron: */10 7-20 * * * — tinvest_candles_collector.py (candles_collector.py — fallback, закомментирован).
