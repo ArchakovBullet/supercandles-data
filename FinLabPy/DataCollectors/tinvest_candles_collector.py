@@ -156,13 +156,17 @@ def main():
                     df['end'] = pd.to_datetime(df['end'], errors='coerce')
                     df.to_parquet(path, index=False)
                     log.info(f'{ticker} {tf}: +{len(new_df)} (total {len(df)})')
-                    time.sleep(0.1)
+                    time.sleep(0.2)
                     err_state.pop(f'{ticker}_{tf}', None)
                 except Exception as e:
                     key = f'{ticker}_{tf}'
                     err_str = str(e)
                     if 'NOT_FOUND' in err_str:
                         log.warning(f'{ticker} {tf}: NOT_FOUND (контракт истёк/сменён) — skip')
+                        continue
+                    if 'RESOURCE_EXHAUSTED' in err_str:
+                        log.warning(f'{ticker} {tf}: RESOURCE_EXHAUSTED (лимит 600/мин) — skip')
+                        time.sleep(1)
                         continue
                     if key not in err_state:
                         msg = (f'⚠️ T-Invest ошибка | {now_msk:%d.%m %H:%M} | '

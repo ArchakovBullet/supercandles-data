@@ -39,6 +39,7 @@ IGNORE_PATTERNS = [
     r'Unsupported method.*CONNECT', # прокси-сканеры
     r'modified:',                    # git status lines
     r'NOT_FOUND 50002',              # T-Invest: контракт истёк/сменён
+    r'RESOURCE_EXHAUSTED',           # T-Invest: лимит 600/мин
 ]
 
 def load_state():
