@@ -156,7 +156,7 @@ def main():
                     df['end'] = pd.to_datetime(df['end'], errors='coerce')
                     df.to_parquet(path, index=False)
                     log.info(f'{ticker} {tf}: +{len(new_df)} (total {len(df)})')
-                    time.sleep(0.2)
+                    time.sleep(0.5)
                     err_state.pop(f'{ticker}_{tf}', None)
                 except Exception as e:
                     key = f'{ticker}_{tf}'
