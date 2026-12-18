@@ -479,3 +479,15 @@ Cron: */10 7-20 * * * — tinvest_candles_collector.py (candles_collector.py —
 - D1-история: ✅ загружена (SBER/GAZP 1891, MOEXFN 898)
 - index_v1: ✅ z-score считается, divergence определяется
 - Вход: ⏳ ждём |z| >= 1.0 при divergence=True
+
+2026-12-18 — NB -> NBISF (вечный контракт) + WARNING «старый parquet» разово
+Контекст: NB (фьючерс) был stale (17.12), NBZ6 истёк (18.12) → NOT_FOUND → skip.
+
+Что сделано:
+- contract_cache.json: NB → NBISF (вечный контракт, T-Invest отдаёт M10/H1/H4/D1).
+- NB M10: +88 (total 2190), last end 18.12 18:10 — свежий.
+- WARNING «старый parquet без begin/end» — 151 раз 18.12 17:51 (первый запуск после H4→T-Invest). После — WARNING нет (всё перезаписано). Это норма, не баг.
+
+Статус:
+- NB: ✅ NBISF, свежий (18.12 18:10)
+- WARNING: ✅ разово (перезапись H4)
