@@ -504,3 +504,19 @@ Cron: */10 7-20 * * * — tinvest_candles_collector.py (candles_collector.py —
 Статус:
 - База знаний: ✅ 3 файла (README, WORKLOG, IDEAS)
 - oikb sync: ⏸️ закомментирован в cron
+
+
+2026-12-19 — ОБНОВЛЕНИЕ OPEN WEBUI: v0.14.3
+Контекст: Open WebUI показывал «Новая версия v0.14.3 доступна».
+
+Что сделано:
+- Бэкап volume open-webui (2.7 ГБ) → /root/backups/openwebui-20261218.tar.gz.
+- WEBUI_SECRET_KEY сохранён (1fd68b1d...), передан в контейнер.
+- Docker: stop → rm → pull v0.14.3 → run (volume open-webui, ключ).
+- Миграции БД (alembic) прошли без ошибок.
+- Контейнер: v0.14.3, healthy, логи без error.
+
+Статус:
+- Open WebUI: ✅ v0.14.3 (healthy)
+- Данные: ✅ volume на месте (чаты, модель, база знаний)
+- Бэкап: ✅ /root/backups/openwebui-20261218.tar.gz (2.7 ГБ)
