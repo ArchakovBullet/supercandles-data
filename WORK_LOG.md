@@ -491,3 +491,16 @@ Cron: */10 7-20 * * * — tinvest_candles_collector.py (candles_collector.py —
 Статус:
 - NB: ✅ NBISF, свежий (18.12 18:10)
 - WARNING: ✅ разово (перезапись H4)
+
+2026-12-18 — БАЗА ЗНАНИЙ OPEN WEBUI: ТОЛЬКО 3 ФАЙЛА (README, WORKLOG, IDEAS)
+Контекст: oikb sync заливал 201 файл (scripts/ + мусор). Нужно только 3 файла.
+
+Что сделано:
+- oikb reset (база пуста).
+- Загрузка через API: POST /api/v1/files/ с metadata={"knowledge_id": "..."} — 3 файла (README, WORKLOG, IDEAS).
+- oikb sync в cron — закомментирован (чтобы снова не залил 201 файл).
+- В базе: total 3 (IDEAS.md, WORK_LOG.md, README.md).
+
+Статус:
+- База знаний: ✅ 3 файла (README, WORKLOG, IDEAS)
+- oikb sync: ⏸️ закомментирован в cron
