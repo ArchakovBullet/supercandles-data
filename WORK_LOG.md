@@ -575,3 +575,14 @@ Cron: */10 7-20 * * * — tinvest_candles_collector.py (candles_collector.py —
 Статус:
 - WORK_LOG: ✅ в базе (cron */5, не пропадает)
 - oikb watch: ✅ только статичные файлы (конфиги, скрипты)
+
+2026-12-19 — T-INVEST: РАЗДЕЛЕНИЕ CRON ПО ТФ (RESOURCE_EXHAUSTED)
+Контекст: 291 тикер × 4 ТФ = 1164 запроса/мин — превышение лимита 600/мин → RESOURCE_EXHAUSTED.
+
+Что сделано:
+- tinvest_candles_collector.py: добавлен аргумент --tf (фильтр по ТФ).
+- Cron разделён: M10 — */10, H1 — 0 7-20, H4 — 0 7-20/4, D1 — 0 18.
+- Проверено: M10 (291 запрос/мин) — без RESOURCE_EXHAUSTED.
+
+Статус:
+- RESOURCE_EXHAUSTED: ✅ обход (разделение по ТФ)
