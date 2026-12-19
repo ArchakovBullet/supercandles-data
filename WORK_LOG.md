@@ -548,3 +548,16 @@ Cron: */10 7-20 * * * — tinvest_candles_collector.py (candles_collector.py —
 Статус:
 - push candles/supercandles: ✅ каждый час (файлы modified максимум 1 час)
 - git status: ✅ чистый (кроме data/candles/supercandles — push каждый час)
+
+2026-12-19 — БАЗА ЗНАНИЙ OWUI: 11 ФАЙЛОВ (README, WORKLOG, IDEAS, AI_CONTEXT, КОНФИГИ)
+Контекст: oikb watch не подхватил новые файлы (8 added в dry-run, но в базе — 4). Загрузили вручную через API.
+
+Что сделано:
+- Удалён дубликат crontab.txt (f2804677).
+- Загружены через API (POST /api/v1/files/ с knowledge_id): ai_context.md, contract_cache.json, dashboard_README.md, pairs_config.json, pairs_config_v2.json, pairs_config_v3.json, tickers_config.json.
+- В базе: 11 файлов (README, WORK_LOG, IDEAS, ai_context, 3 pairs_config, tickers_config, contract_cache, dashboard_README, crontab.txt).
+- oikb watch — не подхватил новые файлы (баг/особенность), загрузили вручную.
+
+Статус:
+- База знаний: ✅ 11 файлов
+- oikb watch: ⚠️ не подхватил новые (загружено вручную)
