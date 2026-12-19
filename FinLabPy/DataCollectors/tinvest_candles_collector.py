@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """T-Invest candles collector: T-Invest API → data/candles/{ticker}_{tf}.parquet."""
-import os, sys, json, logging, time
+import os, sys, json, logging, time, argparse
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 
@@ -102,7 +102,7 @@ def save_error_state(state):
     ERROR_STATE.write_text(json.dumps(state, ensure_ascii=False, indent=2))
 
 
-def main():
+def main(tf_filter=None):
     token = os.getenv('TINVEST_TOKEN') or os.getenv('TINKOFF_TOKEN')
     if not token:
         log.error('TINVEST_TOKEN missing')
@@ -118,6 +118,8 @@ def main():
 
         for ticker, iid in mapping.items():
             for tf, interval in TF_MAP.items():
+                if tf_filter and tf != tf_filter:
+                    continue
                 path = CANDLES_DIR / f'{ticker}_{tf}.parquet'
                 last = last_end(path)
                 from_dt = (last - timedelta(hours=1)) if last else (datetime.now(timezone.utc) - timedelta(days=7))
@@ -181,4 +183,8 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--tf', default=None)
+    args = parser.parse_args()
+    main(tf_filter=args.tf)
+    main(tf_filter=args.tf)
