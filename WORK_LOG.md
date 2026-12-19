@@ -535,3 +535,16 @@ Cron: */10 7-20 * * * — tinvest_candles_collector.py (candles_collector.py —
 - Бэкап Open WebUI: ✅ удалён (обновление прошло)
 - Логи candles: ✅ старые удалены
 - Journald: ✅ 200 МБ
+
+2026-12-19 — PUSH CANDLES/SUPERCANDLES КАЖДЫЙ ЧАС (файлы не висят)
+Контекст: data/candles/* и data/supercandles/* висели modified 24ч (push раз в день). T-Invest собирает каждые 10 мин.
+
+Что сделано:
+- push_candles_data.sh — добавлен в cron каждый час (5 * * * *).
+- push_supercandles_data.sh — добавлен в cron каждый час (35 * * * *).
+- Проверено: push работает (234 files changed, 115 files changed), git status после push — пусто.
+- .gitignore: kb/ (симлинки oikb watch), push_candles_data.sh: contract_cache.
+
+Статус:
+- push candles/supercandles: ✅ каждый час (файлы modified максимум 1 час)
+- git status: ✅ чистый (кроме data/candles/supercandles — push каждый час)
