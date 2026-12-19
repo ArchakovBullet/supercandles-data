@@ -561,3 +561,17 @@ Cron: */10 7-20 * * * — tinvest_candles_collector.py (candles_collector.py —
 Статус:
 - База знаний: ✅ 11 файлов
 - oikb watch: ⚠️ не подхватил новые (загружено вручную)
+
+2026-12-19 — WORK_LOG В OWUI: АВТОЗАГРУЗКА ЧЕРЕЗ API (CRON */5)
+Контекст: oikb watch удалял WORK_LOG при изменении (incremental sync). Убрали WORK_LOG из kb/, загружаем через API.
+
+Что сделано:
+- rm /root/finlab/kb/WORK_LOG.md (watch не трогает WORK_LOG).
+- systemctl restart finlab-oikb-watch.
+- scripts/push_worklog_to_owui.sh — загружает WORK_LOG.md в базу через API.
+- Cron: */5 * * * * push_worklog_to_owui.sh (каждые 5 минут).
+- WORK_LOG в базе: 987a25b1, total 23.
+
+Статус:
+- WORK_LOG: ✅ в базе (cron */5, не пропадает)
+- oikb watch: ✅ только статичные файлы (конфиги, скрипты)
