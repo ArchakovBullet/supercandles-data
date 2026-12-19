@@ -166,3 +166,31 @@
 **Конец паспорта. Живая история — в WORK_LOG.md.**
 
 15. **В каждую пятницу** — системный аудит сборщиков/агрегаторов: `scripts/system_audit.sh` + `scripts/check_futoi_freshness.py`. **Цель:** не пропустить деградацию (старые данные, ошибки в логах).
+
+
+## 8. База знаний Open WebUI (OWUI)
+
+**Назначение:** чтобы DeepSeek/Gemini/Claude видели актуальные файлы проекта (WORK_LOG, конфиги, скрипты) и отвечали по ним.
+
+### Как загружать файлы в базу знаний
+
+**Источник:** /root/finlab/kb/ — симлинки на нужные файлы (README, WORK_LOG, IDEAS, ai_context, конфиги, административные скрипты).
+
+**Загрузка через API (надёжно, вручную):**
+curl -s -X POST -H "Authorization: Bearer $OWUI_API_KEY" -F "file=@/root/finlab/kb/<файл>" -F 'metadata={"knowledge_id": "<KB_ID>"}' http://localhost:3000/api/v1/files/
+
+- $OWUI_API_KEY — ключ из /root/.config/oikb/config.yaml (права 600).
+- <KB_ID> — be6bdcd5-91ab-42b7-8fc8-aeae2873a3c1 (FinLab Project).
+- После загрузки — подождать 60 сек (обработка embedding).
+- Проверка: curl -s -H "Authorization: Bearer $OWUI_API_KEY" "http://localhost:3000/api/v1/knowledge/<KB_ID>/files?limit=500"
+
+**Автосинхронизация:** oikb watch (systemd finlab-oikb-watch) — следит за /root/finlab/kb/, синхронизирует изменения. Нюанс: watch не всегда подхватывает новые файлы — при добавлении новых файлов загружать вручную через API.
+
+**Что загружено (24 файла):** README, WORK_LOG, IDEAS, ai_context, pairs_config (v1/v2/v3), tickers_config, contract_cache, dashboard_README, crontab.txt, административные скрипты (check_memory, check_collector_logs, check_data_freshness, system_audit, check_futoi_freshness, check_contract_changes, check_worklog_size, cleanup_logs, cleanup_old_data, update_last_tradedate, ai_daily_report, ai_weekly_report, validate_crontab).
+
+### Важное для AI
+
+- База знаний — «снимок». oikb watch обновляет WORK_LOG/конфиги автоматически (при изменении файлов в kb/). Но новые файлы — загружать вручную через API.
+- Не загружать в базу: venv/, data/, .git/, logs/, backups/, robots/*.py (большие), FinLabPy/ (библиотека), *.db, *.parquet.
+- API-ключ — в /root/.config/oikb/config.yaml (права 600). Не коммитить в git.
+- KB_ID — be6bdcd5-91ab-42b7-8fc8-aeae2873a3c1 (FinLab Project).
