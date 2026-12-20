@@ -113,3 +113,15 @@
 - Рыночные свечи (M10/H1/H4/D1) — из T-Invest (tinvest_candles_collector.py).
 - Algopack (SuperCandles, FutOI, HI2, MegaAlerts, TradeStats, RVI) — для тестирования/фильтров.
 - Роботы pairs v1/v2/v3 используют data/candles/ (T-Invest), НЕ Algopack.
+
+
+## Данные и роботы (важно для AI)
+
+- **Свечи (M10/H1/H4/D1):** data/candles/ — источник T-Invest (tinvest_candles_collector.py, cron по ТФ: M10 */10, H1 0 7-20, H4 0 7-20/4, D1 0 18).
+- **SuperCandles:** data/supercandles/ — Algopack, только для тестирования/фильтров, НЕ для роботов.
+- **FutOI, HI2, MegaAlerts, TradeStats, RVI:** Algopack, для тестирования/фильтров.
+- **Роботы pairs v1/v2/v3:** читают data/candles/ (T-Invest). is_tf_fresh: M10/H1 порог 3ч, H4 25ч, D1 25ч.
+- **index_v1:** D1-история (SBER/GAZP 1891, MOEXFN 898), z-score, вход при |z| >= 1.0 + divergence=True.
+- **T-Invest лимит:** 600 запросов/мин. RESOURCE_EXHAUSTED / 70001 / 70002 — норма (skip, не ERROR).
+- **Данные:** в отдельном репо finlab-data (private). Основной supercandles-data — только код/документация.
+- **WORK_LOG в OWUI:** загружается через API (cron */5, push_worklog_to_owui.sh), не через oikb watch (чтобы не пропадал).
