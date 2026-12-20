@@ -41,6 +41,7 @@ IGNORE_PATTERNS = [
     r'NOT_FOUND 50002',              # T-Invest: контракт истёк/сменён
     r'RESOURCE_EXHAUSTED',           # T-Invest: лимит 600/мин
     r'70002',                        # T-Invest: INTERNAL network error
+    r'70001',                        # T-Invest: INTERNAL error
 ]
 
 def load_state():
