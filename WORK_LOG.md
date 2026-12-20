@@ -602,3 +602,16 @@ Cron: */10 7-20 * * * — tinvest_candles_collector.py (candles_collector.py —
 - Данные: ✅ в finlab-data (private)
 - Основной репо: ✅ чистый (только код/документация)
 - Push-скрипты: ✅ работают
+
+2026-12-20 — T-INVEST: INTERNAL 70001/70002 (ошибки T-Invest, не наши)
+Контекст: VK-бот спамил ошибками 70001/70002 по M10 (UPRO, HHRU, KMEZ, INGR, CF, HK, HS, IV, LE, MY, RZSB, LNZL, MISB, KRSB, 92, CA, FE, IN, KR, KZ, MRSB, KLSB, JNOS, ZILL, DL, HX, OJ, APTK, GAZAP, TORS, NNSBP, BD, FN, HO, IB, OG, SPBE, MSNG, VGSBP, CHKZ, URKZ, BT, FF, IP, MA, MC, BSPB, MRKZ, AN, AS, BN, BZ, CC, CS, DJ, DX, NKHP, PRFN, EVR, SAGOP, CM, EH, GU, MG, MV, N2, T, AKRN, NV).
+
+Причина: INTERNAL 70001/70002 — внутренние ошибки сервера T-Invest (не наши). Рекомендация T-Invest: повторить запрос позже.
+
+Что сделано:
+- 70001 добавлен в IGNORE_PATTERNS check_collector_logs.py (VK-бот не спамит).
+- 70002 уже был в IGNORE_PATTERNS.
+
+Статус:
+- 70001/70002: ✅ игнорируются (VK-бот не спамит)
+- RESOURCE_EXHAUSTED: ✅ обход (разделение cron по ТФ)
