@@ -107,3 +107,9 @@
 
 ## WORK_LOG
 - WORK_LOG.md — живая история (читать первым после README). Содержит все записи, включая 16.12.2026 (SSH remote, push data, keyring, .gitignore, get_freshness, кнопка Старт index_v1, план миграции на Beget).
+
+
+## Источник свечей (T-Invest)
+- Рыночные свечи (M10/H1/H4/D1) — из T-Invest (tinvest_candles_collector.py).
+- Algopack (SuperCandles, FutOI, HI2, MegaAlerts, TradeStats, RVI) — для тестирования/фильтров.
+- Роботы pairs v1/v2/v3 используют data/candles/ (T-Invest), НЕ Algopack.
