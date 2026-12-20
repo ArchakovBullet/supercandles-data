@@ -586,3 +586,19 @@ Cron: */10 7-20 * * * — tinvest_candles_collector.py (candles_collector.py —
 
 Статус:
 - RESOURCE_EXHAUSTED: ✅ обход (разделение по ТФ)
+
+2026-12-20 — ДАННЫЕ ПЕРЕНЕСЕНЫ В ОТДЕЛЬНЫЙ РЕПОЗИТОРИЙ finlab-data (PRIVATE)
+Контекст: данные (parquet) засоряли основной репозиторий supercandles-data.
+
+Что сделано:
+- Создан приватный репозиторий finlab-data (GitHub).
+- Данные перенесены: candles, supercandles, futoi_1h, funding, tradestats, hi2, mega_alerts, sector_indices.
+- Основной репозиторий: data/ убран из git (git rm --cached), добавлен в .gitignore.
+- push_candles_data.sh → пушит в finlab-data (candles).
+- push_supercandles_data.sh → пушит в finlab-data (supercandles).
+- Cron: push_candles (5 * * * *), push_supercandles (35 * * * *).
+
+Статус:
+- Данные: ✅ в finlab-data (private)
+- Основной репо: ✅ чистый (только код/документация)
+- Push-скрипты: ✅ работают
