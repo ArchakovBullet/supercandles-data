@@ -615,3 +615,14 @@ Cron: */10 7-20 * * * — tinvest_candles_collector.py (candles_collector.py —
 Статус:
 - 70001/70002: ✅ игнорируются (VK-бот не спамит)
 - RESOURCE_EXHAUSTED: ✅ обход (разделение cron по ТФ)
+
+2026-12-21 — AS: ИСКЛЮЧЁН ИЗ T-INVEST (нет в T-Invest), contract_cache WT Z6→F7
+Контекст: VK-бот писал «AS: свечи не обновлялись 4 дней». AS — в DEAD_TICKERS, но check_data_freshness не исключает DEAD. AS — фьючерс, в T-Invest нет (70001).
+
+Что сделано:
+- tinvest_candles_collector.py: AS добавлен в skip (как TR).
+- contract_cache.json: обновлён (WT: WTZ6 → WTF7).
+
+Статус:
+- AS: ✅ skip в T-Invest (не ERROR)
+- contract_cache: ✅ обновлён
