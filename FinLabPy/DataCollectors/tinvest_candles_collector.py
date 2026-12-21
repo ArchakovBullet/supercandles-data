@@ -51,8 +51,8 @@ def build_mapping(client, stocks, futures, cc):
         if t in shares:
             mapping[t] = shares[t]
     for t in futures:
-        if t == 'TR':
-            continue  # TR нет в T-Invest
+        if t in ('TR', 'AS'):
+            continue  # TR, AS нет в T-Invest
         code = cc.get(t, {}).get('code')
         if code:
             mapping[t] = f'{code}_SPBFUT'
