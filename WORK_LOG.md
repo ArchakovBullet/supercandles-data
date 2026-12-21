@@ -660,3 +660,15 @@ Cron: */10 7-20 * * * — tinvest_candles_collector.py (candles_collector.py —
 
 Статус:
 - Сертификаты Минцифры: ✅ работают (система + Python)
+
+2026-12-21 — AI-ОТЧЁТЫ ЗАГРУЖЕНЫ В БАЗУ ЗНАНИЙ OWUI (20 файлов)
+Контекст: Gemini_FinLab не видела свежие отчёты (только статичные файлы в kb/). Отчёты лежат в logs/ai_daily/ и logs/ai_weekly/.
+
+Что сделано:
+- Загружены все отчёты через API (POST /api/v1/files/ с knowledge_id): 17 daily (20261203–20261221) + 3 weekly (W49/W50/W51).
+- Создан скрипт push_ai_reports_to_owui.sh (cron */30 — последний daily + weekly).
+- В базе: 46 файлов (включая 20 отчётов).
+
+Статус:
+- AI-отчёты: ✅ в базе знаний (20 файлов)
+- Автозагрузка: ✅ cron */30 (push_ai_reports_to_owui.sh)
