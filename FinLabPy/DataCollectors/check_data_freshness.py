@@ -1,6 +1,9 @@
 """Проверка свежести данных и уведомление в VK при проблемах"""
 import pandas as pd
 from pathlib import Path
+import sys
+sys.path.insert(0, "/root/finlab")
+from scripts.ai_data_context import DEAD_TICKERS
 from datetime import datetime, timedelta
 import sys, os, random
 sys.path.insert(0, '/root/finlab')
@@ -83,6 +86,8 @@ for f in sorted((DATA / 'futoi').glob('*_futoi.parquet')):
 
 # Проверка свечей
 for f in sorted((DATA / 'candles').glob('*_D1.parquet'))[:20]:
+    if f.stem.replace('_D1','') in DEAD_TICKERS:
+        continue
     ticker = f.stem.replace('_D1', '')
     try:
         df = pd.read_parquet(f)
