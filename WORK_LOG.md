@@ -636,3 +636,15 @@ Cron: */10 7-20 * * * — tinvest_candles_collector.py (candles_collector.py —
 
 Статус:
 - VK-бот: ✅ не спамит AS (и другие DEAD_TICKERS)
+
+2026-12-21 — УСТАНОВЛЕНЫ СЕРТИФИКАТЫ НУЦ МИНЦИФРЫ (Мосбиржа)
+Контекст: Мосбиржа переходит на сертификаты НУЦ Минцифры. Без установки — ошибки проверки сертификата при API-запросах.
+
+Что сделано:
+- Скачаны russian_trusted_root_ca_pem.crt и russian_trusted_sub_ca_pem.crt с gu-st.ru.
+- Установлены в /usr/local/share/ca-certificates/russian-trusted/, update-ca-certificates.
+- Сертификат добавлен в certifi (venv) для Python-запросов.
+- Проверено: trust list | grep Russian — OK.
+
+Статус:
+- Сертификаты Минцифры: ✅ установлены (система + Python)
