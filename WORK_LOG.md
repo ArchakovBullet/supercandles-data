@@ -626,3 +626,13 @@ Cron: */10 7-20 * * * — tinvest_candles_collector.py (candles_collector.py —
 Статус:
 - AS: ✅ skip в T-Invest (не ERROR)
 - contract_cache: ✅ обновлён
+
+2026-12-21 — check_data_freshness: SKIP DEAD_TICKERS (VK-бот не спамит AS)
+Контекст: VK-бот писал «AS: свечи не обновлялись 4 дней». AS — в DEAD_TICKERS, но check_data_freshness не исключал DEAD.
+
+Что сделано:
+- check_data_freshness.py: импорт DEAD_TICKERS, continue для мёртвых тикеров (строка 89).
+- AS (и другие DEAD_TICKERS) больше не попадают в freshness-отчёт.
+
+Статус:
+- VK-бот: ✅ не спамит AS (и другие DEAD_TICKERS)
