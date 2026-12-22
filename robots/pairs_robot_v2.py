@@ -1335,11 +1335,15 @@ def check_signals_by_tf(pairs_config, tf):
                                        entry_z_rule=entry_z, exit_z_rule=exit_z,
                                        price_a=price_a, price_b=price_b)
                     else:
-                        # z не дотянул до entry_z (или spread_trend не совпал) — логируем
-                        print(f'  💤 {pair_name}: z={current_z:+.2f} — ниже entry_z={entry_z} (spread_trend={spread_trend:+.2f})')
+                        # z не дотянул до entry_z ИЛИ spread_trend не совпал — reason честно
+                        if abs(current_z) >= entry_z:
+                            _miss_reason = 'spread_trend'
+                        else:
+                            _miss_reason = 'z_below_entry'
+                        print(f'  💤 {pair_name}: z={current_z:+.2f} — ниже entry_z={entry_z} (spread_trend={spread_trend:+.2f}) [{_miss_reason}]')
                         skip_signal(pair_name, base_pair, tf, current_z,
                                     _corr_val, _beta, spread_trend,
-                                    None, 'z_below_entry',
+                                    None, _miss_reason,
                                     entry_z_rule=entry_z, exit_z_rule=exit_z,
                                     price_a=price_a, price_b=price_b)
                         continue

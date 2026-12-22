@@ -757,3 +757,32 @@ Cron: */10 7-20 * * * — tinvest_candles_collector.py (candles_collector.py —
 Beget VPS-8: ❌ отмена (решение пользователя)
 FirstVDS: ✅ остаёмся (8 ГБ RAM, 2 ядра, 40 ГБ NVMe)
 План миграции от 16.12: закрыт
+2026-12-22 — ФИКСЫ reason (v2) И corr (v3) по AI-отчёту 22.12
+
+Контекст: Daily Report 22.12 выявил два дефекта диагностики.
+
+Проблема 1 (v2, pairs_robot_v2.py, ~строка 1342): skip-записи для BANE-BN_M10
+писали reason=z_below_entry при |z|=2.60 ≥ entry_z=1.8. Реальная причина —
+несовпавший знак spread_trend (для coint-пар corr-фильтр обходится по дизайну:
+use_coint=true в pairs_config_v2.json, residuals уже коинтегрированы).
+
+Фикс: else-ветка разделяет reason — abs(z) >= entry_z → 'spread_trend',
+иначе 'z_below_entry'. Бэкап: pairs_robot_v2.py.bak_20261222.
+
+Проблема 2 (v3, pairs_robot_v3.py, строки 568/619 + 1271): corr=0.0 по всем
+H4-парам (GD-SV, PD-SV, PT-SV, LK-IMOEXF). Причина: len(merge) = 34–37 < 50
+(H4-история копится с начала декабря), rolling(50).corr = NaN → дефолт 0.0
+в БД. Дополнительно строка 1271 (`_corr_val = result.get('corr', 0.0) or 0.0`)
+затирала None обратно в 0.0.
+
+Фикс: (а) calculate_zscore возвращает corr=None вместо 0.0 (2 места);
+(б) точка входа сохраняет None, print показывает 'corr=None (история <50)'.
+Бэкапы: pairs_robot_v3.py.bak_20261222, pairs_robot_v3.py.bak_20261222_1271.
+Окно corr=50 НЕ снижается — согласовано с обучением ML (ml_pairs_lr.py).
+
+Проверка: py_compile OK; finlab-pairs-v2/v3 перезапущены 23:48/23:52;
+БД v3 после 23:52 пишет corr=NULL (подтверждено).
+Верификация v2 (reason=spread_trend) — с 07:00 МСК 23.12 на первом M10-цикле.
+
+Не баг (норма): PD-SV_H4 с reason=time в 04:00 (вне окна 07:00–23:00) —
+дизайн; ~11–12 мёртвых тикеров в freshness — неликвид/истёкшие.

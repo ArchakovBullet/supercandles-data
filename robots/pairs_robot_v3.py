@@ -565,7 +565,7 @@ def calculate_zscore(df_a, df_b, window=20, use_coint=False, resid_window=60, us
             'std': float(m['std'].iloc[-1]) if len(m) > 0 and not pd.isna(m['std'].iloc[-1]) else 0.0,
             'mean': float(m['mean'].iloc[-1]) if len(m) > 0 and not pd.isna(m['mean'].iloc[-1]) else 0.0,
             'beta': float(m['beta'].iloc[-1]) if 'beta' in m.columns and len(m) > 0 and not pd.isna(m['beta'].iloc[-1]) else 0.0,
-            'corr': float(m['corr'].iloc[-1]) if 'corr' in m.columns and len(m) > 0 and m['corr'] is not None and not pd.isna(m['corr'].iloc[-1]) else 0.0,
+            'corr': float(m['corr'].iloc[-1]) if 'corr' in m.columns and len(m) > 0 and not pd.isna(m['corr'].iloc[-1]) else None,
         }
 
     if use_coint:
@@ -616,7 +616,7 @@ def calculate_zscore(df_a, df_b, window=20, use_coint=False, resid_window=60, us
         'std': float(m['std'].iloc[-1]) if len(m) > 0 and not pd.isna(m['std'].iloc[-1]) else 0.0,
         'mean': float(m['mean'].iloc[-1]) if len(m) > 0 and not pd.isna(m['mean'].iloc[-1]) else 0.0,
         'beta': float(m['beta'].iloc[-1]) if 'beta' in m.columns and len(m) > 0 and not pd.isna(m['beta'].iloc[-1]) else 0.0,
-        'corr': float(m['corr'].iloc[-1]) if 'corr' in m.columns and len(m) > 0 and m['corr'] is not None and not pd.isna(m['corr'].iloc[-1]) else 0.0,
+        'corr': float(m['corr'].iloc[-1]) if 'corr' in m.columns and len(m) > 0 and not pd.isna(m['corr'].iloc[-1]) else None,
     }
 
 
@@ -1268,9 +1268,11 @@ def check_signals_by_tf(pairs_config, tf):
 
             # Логируем z-score для каждой пары
             _beta = result.get('beta', 0.0)
-            _corr_val = result.get('corr', 0.0) or 0.0
-            if _corr_val is None: _corr_val = 0.0
-            print(f'  📊 {pair_name}: z={current_z:+.2f} (entry={entry_z}), corr={_corr_val:.2f}, beta={_beta:.2f}')
+            _corr_val = result.get('corr', None)
+            if _corr_val is None:
+                print(f'  📊 {pair_name}: z={current_z:+.2f} (entry={entry_z}), corr=None (история <50), beta={_beta:.2f}')
+            else:
+                print(f'  📊 {pair_name}: z={current_z:+.2f} (entry={entry_z}), corr={_corr_val:.2f}, beta={_beta:.2f}')
             
             if not has_position:
                 # Фильтр времени: не входить в конце сессии (после 18:00 МСК)
