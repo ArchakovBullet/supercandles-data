@@ -684,3 +684,17 @@ Cron: */10 7-20 * * * — tinvest_candles_collector.py (candles_collector.py —
 Статус:
 - AI-отчёты: ✅ в базе (20 файлов)
 - Автозагрузка: ✅ */5 + 35 19 * * 1-6 (daily в 19:35)
+
+2026-12-22 — МОДЕЛИ OWUI: ПЕРЕКЛЮЧЕНЫ НА LEGACY (Full Context)
+Контекст: Gemini/DeepSeek не читали отчёты (Native mode — модель должна сама вызвать инструмент). Переключили на Legacy.
+
+Что сделано:
+- Claude_FinLab, Gemini_FinLab, DS_FinLab → function_calling: legacy (через БД).
+- Open WebUI перезапущен.
+- Теперь знание (FinLab Project) инжектится в контекст автоматически (Preload files = On).
+- Отчёты в базе: 20 файлов (2026-W49/50/51 + 20261203–20261221).
+
+Статус:
+- Модели: ✅ Legacy (Full Context)
+- Отчёты: ✅ в базе (20 файлов)
+- Чтение отчётов: ✅ автоматически (без вызова инструментов)
