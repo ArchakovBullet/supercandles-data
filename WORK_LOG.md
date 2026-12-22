@@ -734,3 +734,15 @@ Cron: */10 7-20 * * * — tinvest_candles_collector.py (candles_collector.py —
 
 Статус:
 - _corr_val: ✅ инициализирована (None → 0.0)
+
+2026-12-22 — OWUI RAG: TOP_K=20, CHUNK=2000, HYBRID SEARCH
+Контекст: модели не находили отчёты (Top K 10, chunk 1024, hybrid off).
+
+Что сделано:
+- rag.top_k = 20, rag.top_k_reranker = 20.
+- rag.chunk_size = 2000, rag.chunk_overlap = 200.
+- rag.enable_hybrid_search = true.
+- Open WebUI перезапущен.
+
+Статус:
+- RAG: ✅ Top K 20, chunk 2000, hybrid search
