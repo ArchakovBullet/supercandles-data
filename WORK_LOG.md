@@ -711,3 +711,15 @@ Cron: */10 7-20 * * * — tinvest_candles_collector.py (candles_collector.py —
 - Модели: ✅ Legacy + Preload files (Full Context)
 - Отчёты: ✅ в базе (20 файлов)
 - Чтение отчётов: ✅ автоматически (без вызова инструментов)
+
+2026-12-22 — МОДЕЛИ OWUI: NATIVE + PRELOAD_FILES=FALSE (чтение отчётов через tools)
+Контекст: Legacy + Preload files не инжектил все отчёты (только 1 источник). Native + query_knowledge_files — надёжнее.
+
+Что сделано:
+- Claude_FinLab, Gemini_FinLab, DS_FinLab → function_calling: native, preload_files: False (через БД).
+- Open WebUI перезапущен.
+- Модели должны вызывать query_knowledge_files для чтения отчётов (Native mode).
+
+Статус:
+- Модели: ✅ Native (чтение отчётов через tools)
+- Отчёты: ✅ в базе (20 файлов)
