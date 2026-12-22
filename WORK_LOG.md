@@ -786,3 +786,21 @@ H4-парам (GD-SV, PD-SV, PT-SV, LK-IMOEXF). Причина: len(merge) = 34�
 
 Не баг (норма): PD-SV_H4 с reason=time в 04:00 (вне окна 07:00–23:00) —
 дизайн; ~11–12 мёртвых тикеров в freshness — неликвид/истёкшие.
+
+2026-12-22 — CRON: убран дублирующий вызов push_ai_reports_to_owui.sh (*/5)
+
+Проблема: push_ai_reports_to_owui.sh вызывался из crontab дважды — */5 (каждые
+5 минут, строка 111) и 35 19 * * 1-6 (строка 112). При */5 один и тот же
+последний daily/weekly отчёт постится в OWUI до 288 раз в сутки — дубликаты
+в базе знаний. По правилу 11 отчёты пушатся раз в день после генерации;
+*/5 — только для WORK_LOG (push_worklog_to_owui.sh, строка 103 — не задета).
+
+Фикс: удалена строка */5 для push_ai_reports_to_owui.sh
+(crontab -l | sed '/.../d' | crontab -). Проверка: crontab -l | grep -c
+"push_ai_reports_to_owui" = 1 (только вечерний вызов 35 19 * * 1-6).
+
+Также: скрипт scripts/push_ai_reports_to_owui.sh закоммичен (13d3c43),
+API-ключ переведён на env-фолбэк ${OWUI_API_KEY:-...}.
+
+Коммиты сессии: 13a768d (fix v2 reason + v3 corr), bc0f6fa (contract_cache),
+13d3c43 (push_ai_reports_to_owui.sh).
