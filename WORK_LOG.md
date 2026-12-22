@@ -723,3 +723,14 @@ Cron: */10 7-20 * * * — tinvest_candles_collector.py (candles_collector.py —
 Статус:
 - Модели: ✅ Native (чтение отчётов через tools)
 - Отчёты: ✅ в базе (20 файлов)
+
+2026-12-22 — pairs_robot_v3: _corr_val init (None → 0.0)
+Контекст: _corr_val присваивалась только внутри if _signal is not None, при skip_signal — не определена (или старая).
+
+Что сделано:
+- _corr_val = result.get('corr', 0.0) or 0.0 + проверка None (строка 1271).
+- py_compile OK, v3 перезапущен (active).
+- Коммит cbd0ede, push прошёл.
+
+Статус:
+- _corr_val: ✅ инициализирована (None → 0.0)
