@@ -698,3 +698,16 @@ Cron: */10 7-20 * * * — tinvest_candles_collector.py (candles_collector.py —
 - Модели: ✅ Legacy (Full Context)
 - Отчёты: ✅ в базе (20 файлов)
 - Чтение отчётов: ✅ автоматически (без вызова инструментов)
+
+2026-12-22 — МОДЕЛИ OWUI: LEGACY + PRELOAD_FILES (Full Context)
+Контекст: DS_FinLab не видела отчёты (preload_files: None в Legacy → инжекта нет).
+
+Что сделано:
+- Claude_FinLab, Gemini_FinLab, DS_FinLab → preload_files: True, function_calling: legacy (через БД).
+- Open WebUI перезапущен.
+- Теперь знание (FinLab Project, 46 файлов + 20 отчётов) инжектится в контекст автоматически.
+
+Статус:
+- Модели: ✅ Legacy + Preload files (Full Context)
+- Отчёты: ✅ в базе (20 файлов)
+- Чтение отчётов: ✅ автоматически (без вызова инструментов)
