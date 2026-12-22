@@ -1268,7 +1268,8 @@ def check_signals_by_tf(pairs_config, tf):
 
             # Логируем z-score для каждой пары
             _beta = result.get('beta', 0.0)
-            _corr_val = result.get('corr', 0.0)
+            _corr_val = result.get('corr', 0.0) or 0.0
+            if _corr_val is None: _corr_val = 0.0
             print(f'  📊 {pair_name}: z={current_z:+.2f} (entry={entry_z}), corr={_corr_val:.2f}, beta={_beta:.2f}')
             
             if not has_position:
