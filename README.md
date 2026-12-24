@@ -1,10 +1,10 @@
 # FinLabPy — Паспорт для AI-ассистента
 
-**Актуально на:** 21.11.2026
-**Commit:** `cbc9f4b` (обновить после следующего коммита)
+**Актуально на:** 24.12.2026
+**Commit:** актуальный хэш — `git log -1` в ветке master
 **Сервер:** `91.132.188.99` (FirstVDS), `/root/finlab`
 **Python:** `/root/finlab/venv/bin/python`
-**Статус:** Инфраструктура восстановлена, идет настройка роботов.
+**Статус:** Штатная работа. Cron восстановлен 23.12 (снапшот kb/crontab.txt + автоснапшот ежечасно). OWUI отключён 23.12.
 
 ---
 
@@ -24,8 +24,8 @@
 2. **WORK_LOG.md** — что происходит сейчас (роботы, тесты, задачи).
 
 **Ссылки (raw с commit hash — без кэша):**
-- README: `https://raw.githubusercontent.com/ArchakovBullet/supercandles-data/cbc9f4b/README.md`
-- WORK_LOG: `https://raw.githubusercontent.com/ArchakovBullet/supercandles-data/cbc9f4b/WORK_LOG.md`
+- README: `https://raw.githubusercontent.com/ArchakovBullet/supercandles-data/master/README.md`
+- WORK_LOG: `https://raw.githubusercontent.com/ArchakovBullet/supercandles-data/master/WORK_LOG.md`
 
 **Альтернативные URL (наш сервер, без CDN-кэша):**
 - http://91.132.188.99:8888/README.md
@@ -90,7 +90,7 @@
 
 - `finlab-files.service` — HTTP-сервер (serve_utf8.py, порт 8888).
 - `finlab-dashboard.service` — Streamlit (порт 8501).
-- Cron — сборщики данных (TradeStats, FutOI, MegaAlerts, HI2, SuperCandles, Candles, Funding, RVI, Sector indices). **Внимание:** cron на новом сервере пока не настроен.
+- Cron — сборщики данных (TradeStats, FutOI, MegaAlerts, HI2, SuperCandles, Candles, Funding, RVI, Sector indices, tinvest per-tf). Восстановлен 23.12.2026: снапшот — kb/crontab.txt (коммитится в git), автоснапшот ежечасно. Правка crontab — только через временный файл с проверкой wc -l до установки.
 
 ### Данные
 
@@ -123,6 +123,8 @@
 12. **Формат ответа:** 1) Проблема, 2) Рекомендация, 3) Команды, 4) Дальнейший план, 5) Ожидаемый результат.
 13. **Не трогать v2** (сравнительный эксперимент).
 14. **README — стабильный. WORK_LOG — живой.**
+15. **Каждую пятницу** — системный аудит сборщиков/агрегаторов: `scripts/system_audit.sh` + `scripts/check_futoi_freshness.py`. Цель: не пропустить деградацию данных.
+16. **Правки crontab** — только через временный файл с проверкой `wc -l` ДО установки. Никогда — через трубу с sed/crontab - (инцидент 23.12).
 
 ---
 
@@ -165,10 +167,11 @@
 
 **Конец паспорта. Живая история — в WORK_LOG.md.**
 
-15. **В каждую пятницу** — системный аудит сборщиков/агрегаторов: `scripts/system_audit.sh` + `scripts/check_futoi_freshness.py`. **Цель:** не пропустить деградацию (старые данные, ошибки в логах).
 
 
-## 8. База знаний Open WebUI (OWUI)
+## 8. База знаний Open WebUI (OWUI) — ОТКЛЮЧЕНА 23.12.2026
+
+**Неактуально до обратного включения.** Cron-строки owui закомментированы в crontab. Ниже — исходная инструкция для восстановления.
 
 **Назначение:** чтобы DeepSeek/Gemini/Claude видели актуальные файлы проекта (WORK_LOG, конфиги, скрипты) и отвечали по ним.
 
