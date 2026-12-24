@@ -106,3 +106,6 @@
 # 0 * * * * cd /root/finlab && /root/finlab/venv/bin/oikb sync >> /root/finlab/logs/oikb_sync.log 2>&1
 # */5 * * * * /root/finlab/scripts/push_worklog_to_owui.sh >> /root/finlab/logs/worklog_owui_cron.log 2>&1
 # 35 19 * * 1-6 /root/finlab/scripts/push_ai_reports_to_owui.sh >> /root/finlab/logs/ai_reports_owui_cron.log 2>&1
+
+# Авто-снапшот crontab в git-файл (защита от потери)
+15 * * * * crontab -l > /root/finlab/kb/crontab.txt 2>/dev/null
