@@ -881,3 +881,16 @@ oikb sync, push_worklog_to_owui, push_ai_reports_to_owui.
 
 Статус:
 - Фикс v2 (spread_trend): ✅ подтверждён (1 запись в БД)
+
+2026-12-24 — КАРАНТИН SFIN-SH_M10: ПОДТВЕРЖДЁН (enabled=false, в signals нет)
+Контекст: проверка синхронности карантина SFIN-SH_M10 (конфиг vs БД).
+
+Что проверено:
+- pairs_config_v2.json: SFIN-SH_M10 enabled: False (строка 2767: "SFIN-SH_M10 disabled: карантин corr<0.5").
+- signals (БД v2): 8 пар (BANE-BN, BELU-NB, EURRUBF-USDRUBF, GD-PT, GD-SV, LK-IMOEXF, PD-SV, PT-SV) — SFIN-SH нет.
+- Карантин — в конфиге (не в БД). Таблицы quarantine нет — норма.
+- journalctl: "ML: SFIN-SH_M10 (auc=0.618)" — ML-модель загружена, не сигнал.
+
+Статус:
+- SFIN-SH_M10: ✅ disabled (карантин, в signals нет)
+- Карантин: ✅ в конфиге (синхронно)
