@@ -855,3 +855,18 @@ oikb sync, push_worklog_to_owui, push_ai_reports_to_owui.
 - VseGPT: ✅ работает
 - AI-отчёт 24.12: ✅ создан, email отправлен
 - OWUI: ⏸️ не используем (cron закомментирован)
+
+2026-12-24 — ПРОВЕРКА ДАННЫХ ALGOPACK В finlab-data (для тестирования)
+Контекст: проверка, подходят ли Algopack-данные в finlab-data для тестирования роботов.
+
+Что проверено:
+- SuperCandles: свежие (2026-12-24 10:55), 4337 строк GAZP.
+- FutOI 1H: свежие (2026-12-24 11:00), 21433 строк.
+- HI2: hi2_daily.parquet — 23.12 18:05 (обновляется в 18:00, сегодня ещё не было), 8235 строк, 219 тикеров.
+- MegaAlerts: 8988 алертов (сегодня), BY — 0 алертов (норма).
+- MRSB_hi2.parquet / BY_alerts.parquet — старые (15.12), но это не баг (нет данных по этим тикерам).
+
+Вывод:
+- Algopack-данные в finlab-data — свежие, подходят для тестирования/фильтров/ML.
+- Свечи T-Invest (data/candles/) — основной источник для pairs_robot (z-score/corr).
+- Algopack — дополнительный (SuperCandles — фильтры, FutOI/HI2/MegaAlerts — гипотезы).
