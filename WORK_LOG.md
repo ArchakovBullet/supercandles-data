@@ -870,3 +870,14 @@ oikb sync, push_worklog_to_owui, push_ai_reports_to_owui.
 - Algopack-данные в finlab-data — свежие, подходят для тестирования/фильтров/ML.
 - Свечи T-Invest (data/candles/) — основной источник для pairs_robot (z-score/corr).
 - Algopack — дополнительный (SuperCandles — фильтры, FutOI/HI2/MegaAlerts — гипотезы).
+
+2026-12-24 — ВЕРИФИКАЦИЯ v2: ФИКС spread_trend РАБОТАЕТ
+Контекст: проверка, что фикс reason (spread_trend vs z_below_entry) в pairs_robot_v2.py применился.
+
+Что проверено:
+- journalctl -u finlab-pairs-v2: 284 строки с spread_trend (с 22.12 20:00).
+- БД pairs_robot_v2.db (BANE-BN_M10, с 23.12 07:00): spread_trend|1, z_below_entry|124.
+- Фикс работает: при |z| >= entry_z и несовпавшем spread_trend — reason=spread_trend.
+
+Статус:
+- Фикс v2 (spread_trend): ✅ подтверждён (1 запись в БД)
