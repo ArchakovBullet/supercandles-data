@@ -197,3 +197,11 @@ curl -s -X POST -H "Authorization: Bearer $OWUI_API_KEY" -F "file=@/root/finlab/
 - Не загружать в базу: venv/, data/, .git/, logs/, backups/, robots/*.py (большие), FinLabPy/ (библиотека), *.db, *.parquet.
 - API-ключ — в /root/.config/oikb/config.yaml (права 600). Не коммитить в git.
 - KB_ID — be6bdcd5-91ab-42b7-8fc8-aeae2873a3c1 (FinLab Project).
+
+
+## 9. Автокоммит и автопуш (cron)
+
+- Скрипт: scripts/auto_commit_push.sh (git add -A → commit → push origin master).
+- Cron: */15 * * * * (каждые 15 минут).
+- Лог: logs/auto_commit_push.log.
+- Назначение: автоматически сохранять изменения (candles, contract_cache, WORK_LOG и т.п.) без ручного коммита.

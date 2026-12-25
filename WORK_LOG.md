@@ -917,3 +917,15 @@ oikb sync, push_worklog_to_owui, push_ai_reports_to_owui.
 
 Статус:
 - v1 окно: ✅ 07:00–23:00 (как v2)
+
+2026-12-25 — АВТОКОММИТ/АВТОПУШ (cron */15)
+Контекст: ручные коммиты — долго. Автоматизируем.
+
+Что сделано:
+- scripts/auto_commit_push.sh (git add -A → commit → push origin master).
+- Cron: */15 * * * * (каждые 15 минут).
+- Лог: logs/auto_commit_push.log.
+- README: раздел 9 (автокоммит/автопуш).
+
+Статус:
+- Автокоммит/автопуш: ✅ cron */15
