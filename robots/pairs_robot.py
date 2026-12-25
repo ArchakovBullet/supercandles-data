@@ -1225,7 +1225,7 @@ def check_signals_by_tf(pairs_config, tf):
                 _now_msk = _dt.datetime.now(_dt.timezone(_dt.timedelta(hours=3)))
                 _hour = _now_msk.hour
                 _minute = _now_msk.minute
-                _is_trading_time = (7 <= _hour < 18)
+                _is_trading_time = (7 <= _hour < 23)
                 
                 # Фильтр волатильности: только для простого spread
                 # (для cointegration residuals — не применять)
