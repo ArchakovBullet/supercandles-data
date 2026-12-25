@@ -205,3 +205,12 @@ curl -s -X POST -H "Authorization: Bearer $OWUI_API_KEY" -F "file=@/root/finlab/
 - Cron: */15 * * * * (каждые 15 минут).
 - Лог: logs/auto_commit_push.log.
 - Назначение: автоматически сохранять изменения (candles, contract_cache, WORK_LOG и т.п.) без ручного коммита.
+
+
+## 10. AI-анализ Algopack (IMOEXF, CNYRUBF)
+
+- Скрипт: scripts/ai_algopack_analysis.py — свободный AI-анализ Algopack по IMOEXF и CNYRUBF (FutOI, HI2, MegaAlerts, TradeStats, SuperCandles, RVI).
+- Cron: 0 */4 * * * (каждые 4 часа).
+- Лог: logs/ai_algopack_cron.log, ответы: logs/ai_algopack/YYYYMMDD_HHMM.md.
+- Промпт: свободный (сигнал LONG/SHORT/нет, сила, уверенность, одна гипотеза).
+- Важно: SuperCandles — ТОЛЬКО по акциям (не по фьючерсам). TradeStats — tail(3) в промпте (не вся история).

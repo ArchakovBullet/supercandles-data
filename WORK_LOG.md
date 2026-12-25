@@ -929,3 +929,17 @@ oikb sync, push_worklog_to_owui, push_ai_reports_to_owui.
 
 Статус:
 - Автокоммит/автопуш: ✅ cron */15
+
+2026-12-25 — AI-АНАЛИЗ ALGOPACK (IMOEXF, CNYRUBF): СКРИПТ + CRON */4
+Контекст: нужен свободный AI-анализ Algopack по IMOEXF и CNYRUBF (не SBER/GAZP).
+
+Что сделано:
+- scripts/ai_algopack_analysis.py — свободный промпт (сигнал LONG/SHORT/нет, сила, уверенность, одна гипотеза).
+- Данные: FutOI, HI2, MegaAlerts, TradeStats, SuperCandles (только акции), RVI.
+- Cron: 0 */4 * * * (каждые 4 часа).
+- Лог: logs/ai_algopack_cron.log, ответы: logs/ai_algopack/.
+- Промпт: пояснение (SuperCandles — только акции, TradeStats — tail(3), не «обрезаны»).
+- README: раздел 10.
+
+Статус:
+- AI-анализ Algopack (IMOEXF, CNYRUBF): ✅ скрипт + cron */4
