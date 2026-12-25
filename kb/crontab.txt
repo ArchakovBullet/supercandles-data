@@ -109,3 +109,4 @@
 
 # Авто-снапшот crontab в git-файл (защита от потери)
 15 * * * * crontab -l > /root/finlab/kb/crontab.txt 2>/dev/null
+*/15 * * * * /root/finlab/scripts/auto_commit_push.sh >> /root/finlab/logs/auto_commit_push.log 2>&1
