@@ -943,3 +943,20 @@ oikb sync, push_worklog_to_owui, push_ai_reports_to_owui.
 
 Статус:
 - AI-анализ Algopack (IMOEXF, CNYRUBF): ✅ скрипт + cron */4
+
+2026-12-25 — ПЛАН НА 26.12: BYBIT-РОБОТ (п. 13 IDEAS)
+Контекст: IDEAS п. 13 (крипта на Bybit) — pending. Решение: начать 26.12.
+
+Что есть по Bybit (WORK_LOG 06.12):
+- API-ключи (Read-Only) в .env (BYBIT_API_KEY, BYBIT_API_SECRET).
+- bybit_collector.py — H4 (BTC/ETH/SOL, 10 000 строк, свежие). M10 — пусто (Bybit не поддерживает).
+- Funding: funding_BTCUSDT.parquet, funding_ETHUSDT.parquet, funding_SOLUSDT.parquet.
+- OI — НЕТ (нужен сборщик, п. 34 IDEAS).
+
+План на 26.12:
+1. Сборщик OI (bybit_oi_collector.py) — /v5/market/open-interest (BTC/ETH/SOL, H1) → data/bybit/oi_{symbol}.parquet.
+2. Робот funding_paper.py / funding_sim.py (BTC) — systemd-юниты (упомянуты 05.12, не созданы).
+3. Walk-forward на крипто-парах (BTC/ETH, BTC/SOL) — коинтеграция, спред, entry_z.
+
+Статус:
+- Bybit-робот: ⏳ 26.12 (начать с OI-сборщика)
