@@ -63,18 +63,19 @@
 
 ## 2. Архитектура
 
-### Роботы (3 активных + DEAD)
+### Роботы (4 активных)
 
-**Активные:**
-- `finlab-futures-algopack` — v1 (фьючерсы, Algopack + FutOI).
-- `finlab-futures-algopack-v2` — v2 (фьючерсы, TradeStats + RVI).
-- `finlab-stocks-tradestats` — stocks (10 акций, LONG, RVI).
+**Активные (systemd):**
+- `finlab-pairs` — v1 (pairs_robot.py, M10/H4, entry_z=2.5, окно 07:00–23:00).
+- `finlab-pairs-v2` — v2 (pairs_robot_v2.py, 8 пар, M10=1.8, окно 07:00–23:00).
+- `finlab-pairs-v3` — v3 (pairs_robot_v3.py, 4 H4-пары, Кальман, окно 07:00–23:00).
+- `finlab-index-robot-v1` — index_v1 (index_robot_v1.py, SBER/GAZP, D1, divergence).
 
 **DEAD (masked):**
-- `finlab-robot` — pairs_robot (DEAD).
-- `finlab-stocks-robot` — старый stocks (DEAD).
-- `finlab-futures-robot` — старый futures (DEAD).
-- `finlab-futures-baseline` — baseline (DEAD).
+- `finlab-robot` — старый pairs_robot.
+- `finlab-stocks-robot` — старый stocks.
+- `finlab-futures-robot` — старый futures.
+- `finlab-futures-baseline` — baseline.
 
 **Детали (параметры, Sharpe, состояние) — в WORK_LOG.**
 
