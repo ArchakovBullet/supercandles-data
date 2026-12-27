@@ -1039,3 +1039,14 @@ oikb sync, push_worklog_to_owui, push_ai_reports_to_owui.
 
 Статус:
 - AI-анализ Algopack: ✅ 1 раз в день (20:00)
+
+2026-12-27 20:36 — ЧИСТКА: снапшот crontab + untrack logs/ai_algopack
+
+Проверено:
+- crontab: 113 строк / 44 задания, ai_algopack — одна строка (0 20) — дублей нет.
+- Снапшот kb/crontab.txt обновлён, сходится (OK).
+- logs/ai_algopack/ (14 отчётов *.md) выгружены из индекса (70d8f5b2); .gitignore запрещает logs/ — авто-коммит (git add -A без -f) их не вернёт.
+- auto_commit_push.sh: git add -A, push origin master — без -f, безопасно.
+- .env, *.db, *.parquet — вне индекса (проверено git ls-files), утечек нет.
+
+Статус: ✅ все три находки разрулены; проверка возврата — после автокоммита 20:45.
