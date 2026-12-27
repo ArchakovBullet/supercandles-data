@@ -23,6 +23,8 @@ import requests
 from dotenv import load_dotenv
 
 # ========== КОНФИГ ==========
+NO_TRADE_WEEKENDS = {(1,3),(1,4),(1,10),(1,11),(2,14),(2,15),(3,7),(3,8),(3,21),(3,22),(5,9),(5,10),(6,20),(6,21),(8,1),(8,2),(8,15),(8,16),(9,12),(9,13),(10,24),(10,25),(12,5),(12,6)}
+
 ROOT = Path('/root/finlab')
 load_dotenv(ROOT / '.env')
 
@@ -253,8 +255,8 @@ def is_moex_trading_day():
     """
     from datetime import datetime as _dt
     now = _dt.now()
-    # Только Вс (6) — неторговый. Сб (5) — торговый (допсессия).
-    if now.weekday() == 6:
+    # ДСВД: выходные — торговые (кроме NO_TRADE_WEEKENDS).
+    if (now.month, now.day) in NO_TRADE_WEEKENDS:
         return False
     no_trade_weekends = [
         (1,3),(1,4),(1,10),(1,11),(2,14),(2,15),(3,7),(3,8),
