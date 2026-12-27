@@ -65,9 +65,7 @@ def send_vk_message(message):
         return False
 
 def is_moex_trading_day(now):
-    # MOEX: Пн–Сб — торговые (Сб — допсессия), Вс — выходной
-    if now.weekday() == 6:  # Вс
-        return False
+    # MOEX: Пн–Сб — торговые (Сб — допсессия), Вс — ДСВД (кроме NO_TRADE_WEEKENDS)
     if (now.month, now.day) in NO_TRADE_WEEKENDS:
         return False
     return True
@@ -76,6 +74,8 @@ def in_trading_window(now):
     if not is_moex_trading_day(now):
         return False
     t = now.strftime("%H:%M")
+    if now.weekday() >= 5:  # Сб, Вс — ДСВД
+        return TRADE_START <= t <= "19:00"
     return TRADE_START <= t <= TRADE_END
 
 def load_d1(ticker):
@@ -85,6 +85,9 @@ def load_d1(ticker):
     cols = {c.lower(): c for c in df.columns}
     df = df.rename(columns={cols.get("begin","begin"): "begin", cols.get("close","close"): "close"})
     df["begin"] = pd.to_datetime(df["begin"], errors="coerce").dt.normalize()
+    if "end" in df.columns:
+        df["end"] = pd.to_datetime(df["end"], errors="coerce")
+        df = df[df["end"] <= pd.Timestamp.now()]
     df = df.dropna(subset=["begin","close"]).sort_values("begin").reset_index(drop=True)
     return df[["begin","close"]]
 

@@ -971,3 +971,15 @@ oikb sync, push_worklog_to_owui, push_ai_reports_to_owui.
 
 Статус:
 - AI-анализ Algopack: ✅ email работает (4 раза в день)
+
+2026-12-27 — index_v1: ДСВД (воскресенье) + D1 end <= now
+Контекст: index_v1 закрыл GAZP LONG в воскресенье 19:19 (вне окна ДСВД). Причина: is_moex_trading_day не учитывал ДСВД, load_d1 не проверял end <= now.
+
+Что сделано:
+- is_moex_trading_day: убрано "Вс = выходной" (ДСВД в воскресенье, кроме NO_TRADE_WEEKENDS).
+- in_trading_window: выходные — 07:00–19:00 (ДСВД), будни — 07:00–23:00.
+- load_d1: проверка end <= now (D1 закрыта; T-Invest D1 — 03:00 МСК следующего дня).
+- py_compile OK, finlab-index-robot-v1 перезапущен.
+
+Статус:
+- index_v1: ✅ ДСВД + D1 end <= now
