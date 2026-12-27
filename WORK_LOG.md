@@ -996,3 +996,15 @@ oikb sync, push_worklog_to_owui, push_ai_reports_to_owui.
 Статус:
 - 27.12.2026: ✅ торги были (ДСВД)
 - index_v1 закрытие GAZP LONG: ✅ корректно (не баг)
+
+2026-12-27 — futoi_collect: РАЗОВЫЙ СЕТЕВОЙ СБОЙ (iss.moex.com, RemoteDisconnected)
+Контекст: VK-бот 27.12 17:30 — ConnectionError/MaxRetryError в futoi_collect_cron.log.
+
+Что выяснено:
+- iss.moex.com:443 — RemoteDisconnected (Мосбиржа закрыла соединение, таймаут/перегрузка).
+- Не баг кода — сетевой сбой на стороне Мосбиржи.
+- Следующий запуск (18:30) — успешно (179406 новых записей).
+- VK-бот "восстановлены" — следующий запуск ок.
+
+Статус:
+- futoi_collect: ✅ разовый сбой (не баг)
