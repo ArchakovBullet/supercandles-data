@@ -4,6 +4,9 @@ import os, sys, json, logging
 from datetime import datetime
 from pathlib import Path
 import pandas as pd
+import smtplib
+from email.mime.text import MIMEText
+from email.header import Header
 from dotenv import load_dotenv
 
 load_dotenv('/root/finlab/.env')
@@ -100,11 +103,32 @@ TradeStats по IMOEXF/CNYRUBF есть, но в промпт передаётс
         r.raise_for_status()
         answer = r.json()['choices'][0]['message']['content']
         fname = LOGS / f'{now:%Y%m%d_%H%M}.md'
-        fname.write_text(f"# AI Algopack Analysis {now:%Y-%m-%d %H:%M}\n\n{answer}\n")
+        email_from = os.getenv('YANDEX_EMAIL', '')
+        email_pass = os.getenv('YANDEX_APP_PASSWORD', '')
+        email_to = os.getenv('REPORT_EMAIL_TO', email_from)
+        if email_from and email_pass:
+            send_email(f'AI Algopack Analysis {now:%Y-%m-%d %H:%M}', answer, email_from, email_pass, email_to)
+            log.info(f'email sent to {email_to}')
         log.info(f'saved: {fname}')
         print(answer)
     except Exception as e:
         log.error(f'VseGPT error: {e}')
+
+
+def send_email(subject, body, email_from, email_pass, email_to):
+    try:
+        msg = MIMEText(body, 'plain', 'utf-8')
+        msg['Subject'] = Header(subject, 'utf-8')
+        msg['From'] = email_from
+        msg['To'] = email_to
+        with smtplib.SMTP('smtp.yandex.ru', 587, timeout=30) as s:
+            s.starttls()
+            s.login(email_from, email_pass)
+            s.sendmail(email_from, [email_to], msg.as_string())
+        return True
+    except Exception as e:
+        log.error(f'email error: {e}')
+        return False
 
 
 if __name__ == '__main__':

@@ -960,3 +960,14 @@ oikb sync, push_worklog_to_owui, push_ai_reports_to_owui.
 
 Статус:
 - Bybit-робот: ⏳ 26.12 (начать с OI-сборщика)
+
+2026-12-27 — AI-АНАЛИЗ ALGOPACK (IMOEXF, CNYRUBF): EMAIL РАБОТАЕТ
+Контекст: ai_algopack_analysis.py — добавлен email (send_email, как в ai_daily_report.py).
+
+Что сделано:
+- ai_algopack_analysis.py: send_email (smtplib, YANDEX_EMAIL, YANDEX_APP_PASSWORD, REPORT_EMAIL_TO).
+- Проверено: email пришёл (IMOEXF, CNYRUBF — анализ).
+- Cron: 0 */4 * * * (каждые 4 часа).
+
+Статус:
+- AI-анализ Algopack: ✅ email работает (4 раза в день)
