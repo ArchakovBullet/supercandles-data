@@ -1029,3 +1029,13 @@ oikb sync, push_worklog_to_owui, push_ai_reports_to_owui.
 
 Статус:
 - AI-анализ Algopack: ✅ полный файл + email (max_tokens 3000)
+
+2026-12-27 — AI-АНАЛИЗ ALGOPACK: CRON 0 20 * * * (1 РАЗ В ДЕНЬ, 20:00)
+Контекст: было 0 */4 * * * (4 раза в день). Решение: 1 раз в день, 20:00.
+
+Что сделано:
+- crontab: ai_algopack_analysis.py — 0 20 * * * (20:00, раз в день).
+- (исправлен сломанный crontab после sed).
+
+Статус:
+- AI-анализ Algopack: ✅ 1 раз в день (20:00)
