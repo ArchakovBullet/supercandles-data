@@ -1018,3 +1018,14 @@ oikb sync, push_worklog_to_owui, push_ai_reports_to_owui.
 
 Статус:
 - AI-анализ Algopack: ✅ методология Order Flow (OI + CVD + absorption)
+
+2026-12-27 — AI-АНАЛИЗ ALGOPACK: max_tokens 1500 → 3000 (ПОЛНЫЙ ФАЙЛ)
+Контекст: файл 20261227_2022.md был обрезан (CNYRUBF вывод отсутствовал) — max_tokens=1500 мало.
+
+Что сделано:
+- ai_algopack_analysis.py: max_tokens 1500 → 3000.
+- Проверено: файл 20261227_2022.md — полный (IMOEXF + CNYRUBF + сводка), email — полный.
+- fname.write_text возвращён (файл сохраняется).
+
+Статус:
+- AI-анализ Algopack: ✅ полный файл + email (max_tokens 3000)

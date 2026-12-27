@@ -98,10 +98,11 @@ TradeStats по IMOEXF/CNYRUBF есть, но в промпт передаётс
         import requests
         r = requests.post(url, headers={'Authorization': f'Bearer {api_key}', 'Content-Type': 'application/json'},
                           json={'model': 'deepseek/deepseek-chat', 'messages': [{'role': 'user', 'content': prompt}],
-                                'max_tokens': 1500, 'temperature': 0.3}, timeout=120)
+                                'max_tokens': 3000, 'temperature': 0.3}, timeout=120)
         r.raise_for_status()
         answer = r.json()['choices'][0]['message']['content']
         fname = LOGS / f'{now:%Y%m%d_%H%M}.md'
+        fname.write_text(f'# AI Algopack Analysis {now:%Y-%m-%d %H:%M}\n\n{answer}\n')
         email_from = os.getenv('YANDEX_EMAIL', '')
         email_pass = os.getenv('YANDEX_APP_PASSWORD', '')
         email_to = os.getenv('REPORT_EMAIL_TO', email_from)
