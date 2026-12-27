@@ -1008,3 +1008,13 @@ oikb sync, push_worklog_to_owui, push_ai_reports_to_owui.
 
 Статус:
 - futoi_collect: ✅ разовый сбой (не баг)
+
+2026-12-27 — AI-АНАЛИЗ ALGOPACK: МЕТОДОЛОГИЯ ORDER FLOW (OI + CVD + ABSORPTION)
+Контекст: свободный промпт давал "поток сознания". Добавлена методология Order Flow.
+
+Что сделано:
+- ai_algopack_analysis.py: промпт обновлён — OI (4 квадранта), CVD (absorption), подтверждение (OI+CVD+цена), вывод (LONG/SHORT/нет, сила, уверенность, горизонт).
+- Проверено: вывод структурирован (IMOEXF — нет сигнала, CNYRUBF — смешанный: fiz short covering + yur new shorts, buy absorption).
+
+Статус:
+- AI-анализ Algopack: ✅ методология Order Flow (OI + CVD + absorption)
