@@ -1080,3 +1080,4 @@ oikb sync, push_worklog_to_owui, push_ai_reports_to_owui.
 
 Решение: walk-forward на ETH/SOL с режим-фильтром (rolling-ADF 720 ч, вход p<0.1).
 BTC-пары — в наблюдении. В walk-forward добавить funding (8-часовые ставки) в PnL.
+- Финал: fold-Sharpe ETH/SOL ez1.8 = +1.21 (worst -0.045); ez2.2 = +2.03, но концентрация в фолде 6. Кандидат: ez1.8.
