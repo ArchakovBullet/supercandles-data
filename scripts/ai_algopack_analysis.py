@@ -47,7 +47,23 @@ def read_tradestats(ticker):
     p = ROOT / 'data' / 'tradestats' / f'{ticker}_tradestats.parquet'
     if not p.exists(): return None
     df = pd.read_parquet(p)
-    return df.tail(3).to_dict('records') if len(df) else None
+    return df.tail(6).to_dict('records') if len(df) else None
+
+def read_price_series(ticker):
+    p = ROOT / 'data' / 'tradestats' / f'{ticker}_tradestats.parquet'
+    if not p.exists(): return None
+    df = pd.read_parquet(p)
+    cols = {c.lower(): c for c in df.columns}
+    close_col = next((cols[k] for k in cols if 'close' in k or k in ('prclose', 'price', 'pr_vwap')), None)
+    if close_col is None: return None
+    tcol = next((cols[k] for k in cols if 'date' in k or k in ('ts', 'begin', 'time')), None)
+    sub = df.tail(6).copy()
+    if tcol:
+        sub['dt'] = pd.to_datetime(sub[tcol], errors='coerce')
+        items = [f"{r['dt']:%H:%M} {close_col}={r[close_col]}" for _, r in sub.iterrows()]
+    else:
+        items = [f"{close_col}={v}" for v in sub[close_col]]
+    return '; '.join(items)
 
 
 def read_rvi():
@@ -77,20 +93,47 @@ def main():
             except Exception as e:
                 parts.append(f"\n{name}: ошибка {e}")
     parts.append(f"\nRVI: {json.dumps(read_rvi(), default=str)[:500]}")
+    for t in TICKERS:
+        try:
+            lv = read_price_series(t)
+            parts.append(f"\nЦЕНЫ {t} (последние 6 бар): {lv if lv else 'нет данных'}")
+        except Exception as e:
+            parts.append(f"\nЦЕНЫ {t}: ошибка {e}")
     context = '\n'.join(parts)
 
-    prompt = f"""Ты — аналитик FinLab. Проанализируй Algopack-данные по IMOEXF и CNYRUBF (FutOI, HI2, MegaAlerts, TradeStats, SuperCandles, RVI).
+    prompt = f"""Ты — аналитик FinLab. Проанализируй Algopack-данные по IMOEXF и CNYRUBF (FutOI, HI2, MegaAlerts, TradeStats, RVI).
 
 {context}
 
-Проанализируй по методологии Order Flow (подход Джима Саймонса — статистика, не интуиция):
-1. OI (FutOI): цена↑+OI↑ (новые деньги, подтверждение тренда) / цена↑+OI↓ (short covering, слабый рост) / цена↓+OI↑ (новые шорты, подтверждение падения) / цена↓+OI↓ (long liquidation, слабое падение).
-2. CVD (TradeStats disb, vol_b/vol_s): buy absorption (продажи поглощены, цена не падает — бычий сигнал) / sell absorption (покупки поглощены, цена не растёт — медвежий сигнал).
-3. Подтверждение: OI + CVD + цена — совпадают? (сильный сигнал) или противоречат? (слабый).
-4. Вывод по каждому тикеру: сигнал (LONG/SHORT/нет), сила (сильный/слабый), уверенность (высокая/низкая), горизонт (10м/4ч).
-Не пиши «проверить на WF» — дай конкретный вывод.
-ВАЖНО: SuperCandles собираются ТОЛЬКО по акциям (не по фьючерсам) — для IMOEXF/CNYRUBF SuperCandles нет (это норма, не аномалия).
-TradeStats по IMOEXF/CNYRUBF есть, но в промпт передаётся tail(3) — 3 последние строки (не вся история). Это ограничение скрипта, не баг данных. Не пиши «обрезаны» — просто учитывай, что видишь 3 строки."""
+Проанализируй по методологии Order Flow: классификация цена+OI (новые деньги / short covering / long liquidation), CVD (disb, vol_b/vol_s: buy absorption / sell absorption), подтверждение OI + CVD + цена.
+
+ЖЁСТКИЕ ПРАВИЛА:
+- Уровни цены и время — ТОЛЬКО из блока «ЦЕНЫ ...» и переданных данных. Не выдумывай уровни и время.
+- Пунктов анализа 1–3 и расчётных таблиц НЕ пишу — только финальный формат ниже.
+- «Проверить на WF» не пиши.
+
+ФОРМАТ ОТВЕТА (строго):
+Если есть сильный сигнал — сначала карточка топ-сигнала:
+
+════════════════════════════════════
+ ★ {{ТИКЕР}} — ТОП-СИГНАЛ ДНЯ
+ Сигнал: LONG|SHORT (сильный) · Уверенность: высокая|низкая
+════════════════════════════════════
+
+ ТФ 10м — {{суть}} ({{время событий МСК}})
+   {{цена -> цена}} · {{ключевые метрики}}
+   ▲ {{уровень подтверждения}}
+   ▼ {{уровень ослабления/усиления}}
+
+ ТФ 4ч — {{суть}}
+   {{метрики, фон, риски}}
+
+Прочие тикеры — по одной строке:
+{{ТИКЕР}}   {{СИГНАЛ}}·{{сила}}   10м: {{суть с уровнями и временем}}   4ч: {{суть}}
+
+Если сильных сигналов нет — все тикеры строками, карточку не рисуй.
+ВАЖНО: SuperCandles собираются ТОЛЬКО по акциям — для IMOEXF/CNYRUBF их нет (норма).
+TradeStats подаётся tail(6) (последний час 10м-баров) — учитывай только эти строки, «обрезаны» не пиши."""
 
     api_key = os.getenv('VSEGPT_API_KEY', '')
     url = 'https://api.vsegpt.ru/v1/chat/completions'
