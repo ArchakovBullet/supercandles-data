@@ -114,4 +114,5 @@
 10 * * * * cd /root/finlab && /root/finlab/venv/bin/python scripts/bybit_h1_collector.py >> logs/bybit_h1.log 2>&1
 15 * * * * cd /root/finlab && /root/finlab/venv/bin/python scripts/bybit_funding_collector.py >> logs/bybit_funding.log 2>&1
 20 * * * * cd /root/finlab && /root/finlab/venv/bin/python scripts/bybit_oi_collector.py >> logs/bybit_oi.log 2>&1
-25 */4 * * * cd /root/finlab && /root/finlab/venv/bin/python scripts/bybit_collector.py >> logs/bybit_h4.log 2>&1
+45 */4 * * * cd /root/finlab && /root/finlab/venv/bin/python scripts/bybit_collector.py >> logs/bybit_h4.log 2>&1
+40 * * * * cd /root/finlab && /root/finlab/venv/bin/python scripts/crypto_paper_signals.py >> logs/crypto_signals.log 2>&1
