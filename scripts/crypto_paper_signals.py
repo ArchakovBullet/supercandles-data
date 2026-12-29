@@ -24,6 +24,38 @@ POS_JSON = OUT / 'position_ETHSOL.json'
 CTL_JSON = OUT / 'control_ETHSOL.json'
 COLS = 'side,open_time,close_time,entry_z,exit_z,bars,reason,pnl_z'
 
+def _env_key(key):
+    import os as _os
+    v = _os.environ.get(key, '')
+    if v:
+        return v
+    env_f = Path('/root/finlab/.env')
+    if env_f.exists():
+        try:
+            for _line in env_f.read_text().splitlines():
+                _line = _line.strip()
+                if _line.startswith(key + '='):
+                    return _line.split('=', 1)[1].strip()
+        except Exception:
+            pass
+    return ''
+
+def send_vk(msg):
+    """VK-уведомление в группу; ошибка/отсутствие настроек никогда не роняет робота."""
+    try:
+        token = _env_key('VK_TOKEN')
+        peer = _env_key('VK_GROUP_ID')
+        if not token or not peer:
+            print('VK skip: нет VK_TOKEN/VK_GROUP_ID', flush=True)
+            return
+        import time as _time
+        import vk_api
+        vk = vk_api.VkApi(token=token).get_api()
+        vk.messages.send(peer_id=int(peer), message=msg, random_id=int(_time.time() * 1000))
+        print('VK sent', flush=True)
+    except Exception as e:
+        print(f'VK error: {e}', flush=True)
+
 def load(sym):
     df = pd.read_parquet(ROOT / 'data' / 'bybit' / f'{sym}_H1.parquet')
     return df.drop_duplicates('begin').sort_values('begin').reset_index(drop=True)
@@ -50,6 +82,8 @@ def close_trade(pos, z, now, reason):
             f.write(COLS + '\n')
         f.write(f"{pos['side']},{pos['open_time']},{now},{pos['entry_z']},{z:.3f},{pos['bars']},{reason},{pnl:+.4f}\n")
     print(f'CLOSE {pos["side"]} z={z:+.2f} reason={reason} pnl_z={pnl:+.4f}', flush=True)
+    _vk_mark = '⚠️ ' if reason == 'stop' else ''
+    send_vk(f'🪙 ETH/SOL paper: {_vk_mark}CLOSE ({reason}) | PnL={pnl:+.2f}z | exit z={z:+.2f} | {pos["bars"]}ч в позиции')
 
 def main():
     a, b = load(PAIR[0]), load(PAIR[1])
@@ -95,6 +129,7 @@ def main():
         side = 'short_spread' if z >= ENTRY else 'long_spread'
         pos = dict(side=side, open_time=now, entry_z=round(z, 3), bars=0, adf_p=round(p, 4))
         print(f'OPEN {side} z={z:+.2f} adf_p={p:.3f}', flush=True)
+        send_vk(f'🪙 ETH/SOL paper: OPEN {side} | z={z:+.2f} | beta={beta:.3f} | adf_p={p:.3f}')
     if pos:
         POS_JSON.write_text(json.dumps(pos))
     elif POS_JSON.exists():

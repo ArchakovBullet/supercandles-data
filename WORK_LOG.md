@@ -1120,3 +1120,10 @@ crypto_paper_signals.py: управление как у парных робот�
 Инцидент: KeyError 'db' — три цикла обзора ждали SQLite-ключ; guard is_crypto во все три.
 Уроки: якоря в replace — полной строкой с отступами; ast.parse до write_text; при добавлении
 слота в общий словарь грепать всех потребителей ('db') до коммита, а не после traceback.
+
+2026-12-29 19:35 — CRYPTO: VK-УВЕДОМЛЕНИЯ
+
+send_vk() в crypto_paper_signals.py: токен и peer из env с фолбэком на /root/finlab/.env,
+канал — группа (VK_GROUP_ID), как у pairs_quarantine. Ошибки VK не роняют робота.
+OPEN: side, z, beta, adf_p. CLOSE: причина (z_exit/time_stop/stop с ⚠️), PnL в z, часы.
+Все тексты с пометкой paper. Тестовая отправка доставлена в группу.
