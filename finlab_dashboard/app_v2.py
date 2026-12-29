@@ -4215,8 +4215,68 @@ elif page == "📊 Торговые роботы":
         )
 
     with tab_btc:
-        btc_robot = st.selectbox("Выберите робота (BTC)", ["📊 Funding Paper (BTC)", "📊 Funding Sim (BTC)"])
+        btc_robot = st.selectbox("Выберите робота (BTC)", ["📊 Funding Paper (BTC)", "📊 Funding Sim (BTC)", "🪙 ETH/SOL Mean Reversion (paper)"])
         st.info("BTC-роботы — в разработке (funding_paper, funding_sim)")
+
+        if btc_robot == "🪙 ETH/SOL Mean Reversion (paper)":
+            import json as _json
+            _sig_dir = Path('/root/finlab/data/crypto_signals')
+            _pos_f = _sig_dir / 'position_ETHSOL.json'
+            _csv_f = _sig_dir / 'trades_ETHSOL.csv'
+            _log_f = Path('/root/finlab/logs/crypto_signals.log')
+
+            _status = ''
+            if _log_f.exists():
+                _lines = [l for l in _log_f.read_text().splitlines() if l.startswith('STATUS ')]
+                if _lines:
+                    _status = _lines[-1]
+
+            _kv = {}
+            _pos = None
+            if _pos_f.exists():
+                try:
+                    _pos = _json.loads(_pos_f.read_text())
+                except Exception:
+                    _pos = None
+            if _status:
+                try:
+                    for tok in _status.split()[2:]:
+                        if '=' in tok:
+                            k, v = tok.split('=', 1)
+                            _kv[k] = v
+                except Exception:
+                    pass
+
+            st.markdown('#### 🪙 ETH/SOL — парный mean-reversion (paper)')
+            st.caption('OLS-beta train 2000ч · z-окно 60 · entry |z|≥1.8 · exit |z|<0.5 · time-stop 120ч · ADF p<0.1')
+
+            c1, c2, c3, c4 = st.columns(4)
+            c1.metric('z-score', _kv.get('z', '—'))
+            c2.metric('beta', _kv.get('beta', '—'))
+            c3.metric('ADF p-value', _kv.get('adf_p', '—'))
+            _regime = _kv.get('regime', '—')
+            c4.metric('Режим', 'ON ✅' if _regime == 'ON' else ('OFF ❌' if _regime == 'OFF' else '—'))
+
+            if _pos:
+                st.success(f"Позиция: {_pos.get('side')} · открыта {_pos.get('open_time')} · entry_z={_pos.get('entry_z')} · bars={_pos.get('bars')}")
+            else:
+                st.info('Позиции нет — ожидание |z|≥1.8 при стабильном режиме')
+
+            if _status:
+                st.caption(f'Последний STATUS: {_status}')
+
+            if _csv_f.exists():
+                try:
+                    _tr = pd.read_csv(_csv_f)
+                    if len(_tr):
+                        st.markdown('**Сделки (paper):**')
+                        st.dataframe(_tr.tail(10).reset_index(drop=True), use_container_width=True)
+                    else:
+                        st.caption('Сделок пока нет — CSV пуст')
+                except Exception:
+                    st.caption('Сделок пока нет')
+            else:
+                st.caption('Сделок пока нет — робот ждёт сигнал')
     import sqlite3 as _sqlite3
     from datetime import datetime as _dt_now
 
