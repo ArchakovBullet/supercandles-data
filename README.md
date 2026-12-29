@@ -113,7 +113,7 @@
 1. **Обращение:** «Напарник».
 2. **WORK_LOG** — в `.gitignore` → `git add -f`.
 3. **Запись в WORK_LOG** — через `cat >>` (В КОНЕЦ).
-4. **После WORK_LOG** — commit + push в **2 remote** (`origin` + `diary`).
+4. **После WORK_LOG** — commit + push в `origin` (remote diary удалён 29.12 как ненужный).
 5. **Не патчить Python** через sed — только `text.replace`.
 6. **keyring_pass.cfg** — только Python-скриптом.
 7. **Схемы БД:** `positions` / `futures_positions` / `stock_positions` / `algopack_positions`.
@@ -162,7 +162,7 @@
 ## 5. Ссылки
 
 - **GitHub (supercandles-data):** https://github.com/ArchakovBullet/supercandles-data
-- **GitHub (finlab-diary):** https://github.com/ArchakovBullet/finlab-diary
+- ~~GitHub (finlab-diary)~~ — удалён 29.12.2026 как ненужный.
 
 ---
 
