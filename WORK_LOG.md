@@ -1169,3 +1169,5 @@ OPEN: side, z, beta, adf_p. CLOSE: причина (z_exit/time_stop/stop с ⚠�
 
 ### Ритуалы (неизменны)
 ast.parse до записи / не патчить без WF / якоря полной строкой / tail -15 утром / в пассивной фазе только читать, не трогать.
+
+- 21:18: diary remote недоступен — GitHub отдаёт 404 на ArchakovBullet/finlab-diary (удалён, переименован или приватен; grep по скриптам и kb рабочих ссылок не нашёл). Push в origin прошёл, WORK_LOG живёт в supercandles-data. Задача на завтра: создать/найти finlab-diary на GitHub и восстановить remote.
