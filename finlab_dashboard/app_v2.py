@@ -4216,7 +4216,25 @@ elif page == "📊 Торговые роботы":
 
     with tab_btc:
         btc_robot = st.selectbox("Выберите робота (BTC)", ["📊 Funding Paper (BTC)", "📊 Funding Sim (BTC)", "🪙 ETH/SOL Mean Reversion (paper)"])
-        st.info("BTC-роботы — в разработке (funding_paper, funding_sim)")
+        if btc_robot == "🪙 ETH/SOL Mean Reversion (paper)":
+            st.info(
+                "🪙 **ETH/SOL Mean Reversion (paper)** — бумажная парная стратегия на крипте: каждые часы робот "
+                "считывает закрытые H1-свечи ETH и SOL с Bybit, строит спред log(SOL) − beta·log(ETH) "
+                "(beta — наклон регрессии за последние 2000 часов). Если спред стационарен (ADF p<0.1, режим ON) "
+                "и отклонился от среднего на |z|≥1.8 — ставит на возврат к среднему: выход при |z|<0.5 или через 120 часов. "
+                "Сделки только виртуальные (в trades_ETHSOL.csv), без денег и API-ключей. Цель — проверить стратегию "
+                "на живых данных перед переводом в реальную торговлю."
+            )
+        elif btc_robot == "📊 Funding Paper (BTC)":
+            st.info(
+                "📊 **Funding Paper (BTC)** — бумажная стратегия на фандинге бессрочных фьючерсов BTC: "
+                "робот оценивает, когда ставка funding делает шорт-позицию доходной, и ведёт виртуальные сделки. В разработке."
+            )
+        else:
+            st.info(
+                "📊 **Funding Sim (BTC)** — симуляция funding-стратегии BTC на исторических данных: "
+                "проверка логики начисления фандинга и PnL виртуальной позиции. В разработке."
+            )
 
         if btc_robot == "🪙 ETH/SOL Mean Reversion (paper)":
             import json as _json
@@ -4264,6 +4282,60 @@ elif page == "📊 Торговые роботы":
 
             if _status:
                 st.caption(f'Последний STATUS: {_status}')
+
+            # Управление Старт/Пауза/Стоп — как у парных роботов (контроль-файл)
+            _ctl_f = _sig_dir / 'control_ETHSOL.json'
+            _ctl = {'enabled': True, 'paused': False, 'command': ''}
+            if _ctl_f.exists():
+                try:
+                    _ctl.update(_json.loads(_ctl_f.read_text()))
+                except Exception:
+                    pass
+            _running = bool(_ctl.get('enabled', True))
+            _paused = bool(_ctl.get('paused', False))
+            _cmd = str(_ctl.get('command', '')).upper()
+
+            if _cmd:
+                st.info(f'⏳ Команда {_cmd} в обработке')
+
+            if _running and not _paused:
+                st.success('🟢 Робот включён (cron каждый час в :40)')
+            elif _running and _paused:
+                if _pos:
+                    st.warning('🟡 Пауза: позиция ведётся, новые входы запрещены')
+                else:
+                    st.warning('🟡 Пауза: новые входы запрещены')
+            else:
+                st.error('🔴 Робот остановлен')
+
+            import subprocess as _sp
+            _sp_run = lambda: _sp.run(['/root/finlab/venv/bin/python', '/root/finlab/scripts/crypto_paper_signals.py'], capture_output=True)
+
+            col_s, col_p, col_t = st.columns(3)
+            with col_s:
+                if _running and not _paused:
+                    st.button('▶️ Старт', type='primary', use_container_width=True, key='cps_start_dis', disabled=True)
+                else:
+                    if st.button('▶️ Старт', type='primary', use_container_width=True, key='cps_start'):
+                        _ctl_f.write_text(_json.dumps({'enabled': True, 'paused': False, 'command': 'START'}))
+                        _sp_run()
+                        st.rerun()
+            with col_p:
+                if _running and not _paused:
+                    if st.button('⏸️ Пауза', type='secondary', use_container_width=True, key='cps_pause'):
+                        _ctl_f.write_text(_json.dumps({'enabled': True, 'paused': True, 'command': 'PAUSE'}))
+                        _sp_run()
+                        st.rerun()
+                else:
+                    st.button('⏸️ Пауза', type='secondary', use_container_width=True, key='cps_pause_dis', disabled=True)
+            with col_t:
+                if _running:
+                    if st.button('🛑 Стоп', type='secondary', use_container_width=True, key='cps_stop'):
+                        _ctl_f.write_text(_json.dumps({'enabled': False, 'paused': False, 'command': 'STOP'}))
+                        _sp_run()
+                        st.rerun()
+                else:
+                    st.button('🛑 Стоп', type='secondary', use_container_width=True, key='cps_stop_dis', disabled=True)
 
             if _csv_f.exists():
                 try:
