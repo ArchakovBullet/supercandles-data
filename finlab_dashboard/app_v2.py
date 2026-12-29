@@ -4418,6 +4418,45 @@ elif page == "📊 Торговые роботы":
                     'db': _pairs_v3_db,
                     'is_pairs': True,
                 }
+
+            # ETH/SOL crypto paper: слот для обзора (данные из control/position/csv)
+            import json as _cps_json
+            _cps_ctl_f = Path('/root/finlab/data/crypto_signals/control_ETHSOL.json')
+            _cps_ctl = {}
+            if _cps_ctl_f.exists():
+                try:
+                    _cps_ctl = _cps_json.loads(_cps_ctl_f.read_text())
+                except Exception:
+                    _cps_ctl = {}
+            _cps_enabled = bool(_cps_ctl.get('enabled', True))
+            _cps_open = 0
+            _cps_pos_f = Path('/root/finlab/data/crypto_signals/position_ETHSOL.json')
+            if _cps_pos_f.exists():
+                try:
+                    if _cps_json.loads(_cps_pos_f.read_text()):
+                        _cps_open = 1
+                except Exception:
+                    _cps_open = 0
+            _cps_closed, _cps_wins, _cps_pnl = 0, 0, 0.0
+            _cps_csv = Path('/root/finlab/data/crypto_signals/trades_ETHSOL.csv')
+            if _cps_csv.exists():
+                try:
+                    _cps_df = pd.read_csv(_cps_csv)
+                    if len(_cps_df):
+                        _cps_closed = len(_cps_df)
+                        _cps_wins = int((_cps_df['pnl_z'] > 0).sum())
+                        _cps_pnl = float(_cps_df['pnl_z'].sum())
+                except Exception:
+                    pass
+            _robots_stats['🪙 ETH/SOL Mean Reversion (paper)'] = {
+                'open': _cps_open,
+                'pnl': _cps_pnl,
+                'wr': (_cps_wins / _cps_closed * 100) if _cps_closed > 0 else 0.0,
+                'closed': _cps_closed,
+                'wins': _cps_wins,
+                'active': _cps_enabled,
+                'is_crypto': True,
+            }
     
             # Парный робот v4 (песочница: combined_v1 для BANE-BN)
             _pairs_v4_db = Path('/root/finlab/robots/pairs_robot_test.db')
@@ -4512,6 +4551,8 @@ elif page == "📊 Торговые роботы":
             # Unrealized PnL по OPEN-позициям (по M10 close)
             _unrealized_total = 0.0
             for _rname, _rstat in _robots_stats.items():
+                if _rstat.get('is_crypto'):
+                    continue
                 _conn = _sqlite3.connect(_rstat['db'])
                 if _rstat.get('is_pairs'):
                     # Для пар — unrealized пока 0 (двухногая логика — отдельно)
@@ -4553,6 +4594,8 @@ elif page == "📊 Торговые роботы":
                 _all_trades = 0
                 _all_wins = 0
                 for s in _robots_stats.values():
+                    if s.get('is_crypto'):
+                        continue
                     try:
                         _conn = _sqlite3.connect(s['db'])
                         _tbl = None
@@ -4570,16 +4613,22 @@ elif page == "📊 Торговые роботы":
                         _conn.close()
                     except Exception:
                         pass
+                _cps_wr = _robots_stats.get('🪙 ETH/SOL Mean Reversion (paper)')
+                if _cps_wr:
+                    _all_trades += _cps_wr.get('closed', 0)
+                    _all_wins += _cps_wr.get('wins', 0)
                 _total_wr = _all_wins / _all_trades * 100 if _all_trades > 0 else 0
                 st.metric("Общий Win Rate", f"{_total_wr:.1f}%")
             with col_a3:
-                st.metric("Открытых позиций", _total_open)
+                st.metric("Открытых позиций", _total_open + (_cps_wr.get('open', 0) if _cps_wr else 0))
             with col_a4:
-                st.metric("Активных роботов", _active_robots)
+                st.metric("Активных роботов", _active_robots + (1 if _cps_wr and _cps_wr.get('active') else 0))
     
             # График PnL (из всех БД: positions / algopack_positions)
             _all_closed_dfs = []
             for s in _robots_stats.values():
+                if s.get('is_crypto'):
+                    continue
                 try:
                     _conn = _sqlite3.connect(s['db'])
                     _tbl = None
@@ -4614,12 +4663,14 @@ elif page == "📊 Торговые роботы":
             st.markdown("---")
             st.subheader("🤖 Роботы")
             for _robot_name, _robot_stat in _robots_stats.items():
-                with st.expander(f"{_robot_name} — {_robot_stat['open']} позиций, PnL={_robot_stat['pnl']:+.1f}₽, WR={_robot_stat['wr']:.1f}%"):
+                _pnl_unit = 'z' if _robot_stat.get('is_crypto') else '₽'
+                _r_state = '🟢' if _robot_stat.get('active', True) else '🔴'
+                with st.expander(f"{_r_state} {_robot_name} — {_robot_stat['open']} позиций, PnL={_robot_stat['pnl']:+.2f}{_pnl_unit}, WR={_robot_stat['wr']:.1f}%"):
                     col_r1, col_r2, col_r3 = st.columns(3)
                     with col_r1:
                         st.metric("Открытых позиций", _robot_stat['open'])
                     with col_r2:
-                        st.metric("PnL", f"{_robot_stat['pnl']:+.1f}₽")
+                        st.metric("PnL", f"{_robot_stat['pnl']:+.2f}{_pnl_unit}")
                     with col_r3:
                         st.metric("Win Rate", f"{_robot_stat['wr']:.1f}%")
     
