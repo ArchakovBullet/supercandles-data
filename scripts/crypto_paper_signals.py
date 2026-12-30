@@ -137,7 +137,9 @@ def main():
     tag = ' PAUSED' if ctl['paused'] else ''
     st_ = f'{pos["side"]}(bars={pos["bars"]})' if pos else '-'
     from datetime import timezone, timedelta
-    _msk = datetime.now(timezone(timedelta(hours=3)))
+    from datetime import timezone, timedelta
+    from datetime import datetime as _dt
+    _msk = _dt.now(timezone(timedelta(hours=3)))
     print(f'STATUS {now} MSK={_msk:%d.%m %H:%M} beta={beta:.4f} z={z:+.2f} adf_p={p:.3f} regime={"ON" if p < ADF_P else "OFF"} pos={st_}{tag}', flush=True)
     try:
         import sqlite3 as _sq
