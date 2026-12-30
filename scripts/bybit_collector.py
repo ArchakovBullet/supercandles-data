@@ -13,7 +13,7 @@ OUT = '/root/finlab/data/bybit'
 SYMBOLS = ['BTCUSDT','ETHUSDT','SOLUSDT']
 # M10 удалён: всегда пуст, удваивал нагрузку на лимит
 TF_MAP = {'H4':'240'}
-INTERVAL_MS = {iv: int(mins) * 60 * 1000 for iv, mins in TF_MAP.items()}
+INTERVAL_MS = {mins: int(mins) * 60 * 1000 for mins in TF_MAP.values()}
 
 def fetch_kline(symbol, interval, start_ms=None, pages=2, limit=1000):
     # Инкремент: только бары с begin >= start_ms — 1-2 запроса вместо 10 страниц
