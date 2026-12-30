@@ -88,9 +88,13 @@ def check_recent_logs():
                 continue
             
             with open(log_file, 'r', encoding='utf-8', errors='ignore') as f:
-                lines = f.readlines()
-                # Проверяем последние 50 строк
-                for line in lines[-50:]:
+                # Окно по времени: читаем только строки, добавленные с прошлого прогона
+                prev_off = int(state.get(f'_off:{log_file.name}', 0))
+                f.seek(0, 2)
+                cur_off = f.tell()
+                f.seek(min(prev_off, cur_off))
+                lines = f.read().splitlines()
+                for line in lines:
                     # Проверяем, не игнорируется ли строка
                     is_ignored = False
                     for ignore_pattern in IGNORE_PATTERNS:
@@ -206,6 +210,8 @@ if __name__ == '__main__':
         'active_problems': sorted(curr_problems),
         'last_check': now_str,
     }
+    for lf in LOGS_DIR.glob('*.log'):
+        new_state[f'_off:{lf.name}'] = lf.stat().st_size
     save_state(new_state)
 
     if not new_problems and not recovered:
