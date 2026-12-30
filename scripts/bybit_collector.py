@@ -13,14 +13,15 @@ OUT = '/root/finlab/data/bybit'
 SYMBOLS = ['BTCUSDT','ETHUSDT','SOLUSDT']
 # M10 удалён: всегда пуст, удваивал нагрузку на лимит
 TF_MAP = {'H4':'240'}
+INTERVAL_MS = {iv: int(mins) * 60 * 1000 for iv, mins in TF_MAP.items()}
 
-def fetch_kline(symbol, interval, pages=10, limit=1000):
+def fetch_kline(symbol, interval, start_ms=None, pages=2, limit=1000):
+    # Инкремент: только бары с begin >= start_ms — 1-2 запроса вместо 10 страниц
     out = []
-    end = None
     for _ in range(pages):
         params = {'category':'linear','symbol':symbol,'interval':interval,'limit':limit}
-        if end:
-            params['end'] = end
+        if start_ms:
+            params['start'] = start_ms
         j = None
         for attempt, wait in enumerate([5, 15, 30], start=1):
             try:
@@ -39,9 +40,9 @@ def fetch_kline(symbol, interval, pages=10, limit=1000):
         if not lst:
             break
         out.extend(lst)
-        # list: [start, open, high, low, close, volume, turnover]
+        # list: [start, open, high, low, close, volume, turnover] — свежие сверху
         oldest = int(lst[-1][0])
-        end = oldest - 1
+        start_ms = oldest + INTERVAL_MS[interval]  # пагинация вперёд по start
         time.sleep(0.3)
     if not out:
         return pd.DataFrame()
@@ -57,12 +58,23 @@ def main():
     for sym in SYMBOLS:
         for tf, interval in TF_MAP.items():
             try:
-                df = fetch_kline(sym, interval, pages=10, limit=1000)
-                if df.empty:
-                    print(f"{sym} {tf}: пусто"); continue
                 path = os.path.join(OUT, f"{sym}_{tf}.parquet")
+                step_ms = INTERVAL_MS[interval]
+                if os.path.exists(path):
+                    df_old = pd.read_parquet(path)
+                    start_ms = int(pd.Timestamp(df_old['begin'].max()).value // 1_000_000)
+                else:
+                    df_old = pd.DataFrame()
+                    start_ms = None  # первый запуск: полная история
+                df_new = fetch_kline(sym, interval, start_ms=start_ms, limit=1000)
+                now_utc = datetime.now(timezone.utc).replace(tzinfo=None)
+                cutoff = now_utc - pd.Timedelta(minutes=step_ms // 60_000)
+                df_new = df_new[df_new['begin'] <= cutoff]  # незакрытый бар не пишем
+                if df_old.empty and df_new.empty:
+                    print(f"{sym} {tf}: пусто"); continue
+                df = pd.concat([df_old, df_new]).drop_duplicates(subset=['begin'], keep='last').sort_values('begin').reset_index(drop=True)
                 df.to_parquet(path, index=False)
-                print(f"{sym} {tf}: {len(df)} строк -> {path} (last: {df['begin'].iloc[-1]})", flush=True)
+                print(f"{sym} {tf}: +{len(df_new)} строк (всего {len(df)}) -> {path} (last: {df['begin'].iloc[-1]})", flush=True)
             except Exception as e:
                 print(f"{sym} {tf}: ERROR {e}", flush=True)
 
