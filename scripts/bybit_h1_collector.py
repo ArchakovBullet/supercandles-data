@@ -56,8 +56,12 @@ def collect(symbol):
     df["begin"] = pd.to_datetime(df["start"].astype("int64"), unit="ms", utc=True).dt.tz_convert(None)
     df = df.dropna(subset=["begin","close"]).drop_duplicates(subset=["begin"]).sort_values("begin").reset_index(drop=True)
     path = os.path.join(OUT, f"{symbol}_H1.parquet")
-    df[["begin","open","high","low","close","volume"]].to_parquet(path, index=False)
-    print(f"{symbol} H1: {len(df)} строк -> {path} (first: {df['begin'].iloc[0]}, last: {df['begin'].iloc[-1]})")
+    df_out = df[["begin","open","high","low","close","volume"]]
+    if os.path.exists(path):
+        df_old = pd.read_parquet(path)
+        df_out = pd.concat([df_old, df_out]).drop_duplicates(subset=["begin"]).sort_values("begin").reset_index(drop=True)
+    df_out.to_parquet(path, index=False)
+    print(f"{symbol} H1: {len(df_out)} строк -> {path} (first: {df_out['begin'].iloc[0]}, last: {df_out['begin'].iloc[-1]})")
 
 def main():
     os.makedirs(OUT, exist_ok=True)
