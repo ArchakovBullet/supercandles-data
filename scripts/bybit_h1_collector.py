@@ -11,7 +11,16 @@ INTERVAL = "60"
 
 def collect(symbol):
     now = int(datetime.now().timestamp() * 1000)
-    start = now - 2*365*24*3600*1000
+    # Инкремент: читать последнюю дату из parquet
+    p_file = f'{OUT}/{symbol}_H1.parquet'
+    if os.path.exists(p_file):
+        df_old = pd.read_parquet(p_file)
+        if 'begin' in df_old.columns and len(df_old):
+            start = int(df_old['begin'].max().timestamp() * 1000) + 1
+        else:
+            start = now - 2*365*24*3600*1000
+    else:
+        start = now - 2*365*24*3600*1000
     all_rows = []
     cur = start
     while cur < now:
