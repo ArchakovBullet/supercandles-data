@@ -103,28 +103,13 @@ def check_recent_logs():
                     
                     for pattern in ERROR_PATTERNS:
                         if re.search(pattern, line, re.IGNORECASE):
-                            # Создаём ключ для дедупликации
-                            error_key = f"{log_file.name}:{line.strip()[:80]}"
-                            if error_key not in state:
-                                problems.append(f"  📄 {log_file.name}: {line.strip()[:150]}")
-                                new_errors.append(error_key)
+                            problems.append(f"  📄 {log_file.name}: {line.strip()[:150]}")
                             break
         except:
             pass
     
-    # Обновляем state
-    for key in new_errors:
-        state[key] = now.strftime('%Y-%m-%d %H:%M:%S')
-    # Очищаем state от ошибок старше 24 часов
-    def _is_recent_date(v):
-        if not isinstance(v, str):
-            return False
-        try:
-            return (now - datetime.strptime(v, '%Y-%m-%d %H:%M:%S')).days < 1
-        except ValueError:
-            return False
-    state = {k: v for k, v in state.items() if _is_recent_date(v)}
-    save_state(state)
+    # Дедупликация — в main (prev vs curr по active_problems).
+    # Здесь отдаём все найденные ошибки: state ниже перезаписывается и ключи не хранит.
     
     return problems
 
@@ -225,5 +210,7 @@ if __name__ == '__main__':
 
     if not new_problems and not recovered:
         print(f'[{now_str}] Изменений нет. Активных проблем: {len(curr_problems)}')
+    elif not curr_problems:
+        print(f"✅ Ошибок в логах не обнаружено ({now_str})")
     else:
-        print(f"✅ Ошибок в логах не обнаружено ({datetime.now().strftime('%d.%m %H:%M')})")
+        print(f"[{now_str}] Активных проблем: {len(curr_problems)}, новых: {len(new_problems)}, восстановлено: {len(recovered)}")
