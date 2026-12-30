@@ -66,6 +66,41 @@ def read_price_series(ticker):
     return '; '.join(items)
 
 
+def read_d1(ticker):
+    """Дневной слой: агрегат tradestats по дням (последние 3 дня) + дневной срез FutOI."""
+    out = {}
+    p = ROOT / 'data' / 'tradestats' / f'{ticker}_tradestats.parquet'
+    if p.exists():
+        df = pd.read_parquet(p)
+        df['day'] = df['tradedate'].astype(str)
+        agg = df.groupby('day').agg(
+            o=('pr_open', 'first'), h=('pr_high', 'max'), l=('pr_low', 'min'),
+            c=('pr_close', 'last'), vol=('vol', 'sum'), trades=('trades', 'sum'),
+            trades_b=('trades_b', 'sum')).tail(3)
+        out['d1_bars'] = [
+            {'day': day, 'o': float(r['o']), 'h': float(r['h']), 'l': float(r['l']),
+             'c': float(r['c']), 'vol': int(r['vol']),
+             'buy_share': (round(r['trades_b'] / r['trades'], 3) if r['trades'] else None)}
+            for day, r in agg.iterrows()]
+    p = ROOT / 'data' / 'futoi_1h' / 'futoi_1h.parquet'
+    if p.exists():
+        df = pd.read_parquet(p)
+        d = df[df['ticker'] == ticker].copy()
+        if len(d):
+            date_col = next((c for c in d.columns if 'date' in c.lower()), None)
+            if date_col:
+                d['day'] = pd.to_datetime(d[date_col], errors='coerce').dt.strftime('%Y-%m-%d')
+                futoi_daily = []
+                for day, g in d.groupby('day'):
+                    rec = {'day': day}
+                    for c in ('fiz_long', 'fiz_short', 'yur_long', 'yur_short'):
+                        if c in d.columns:
+                            rec[c] = float(g[c].iloc[-1])
+                    futoi_daily.append(rec)
+                out['futoi_daily'] = futoi_daily[-3:]
+    return out or None
+
+
 def read_rvi():
     p = ROOT / 'data' / 'sector_indices' / 'RVI_D1.parquet'
     if not p.exists(): return None
@@ -85,7 +120,7 @@ def main():
     parts = []
     for t in TICKERS:
         parts.append(f"\n=== {t} ===")
-        for name, fn in [('FutOI', read_futoi), ('HI2', read_hi2), ('MegaAlerts', read_mega),
+        for name, fn in [('D1', read_d1), ('FutOI', read_futoi), ('HI2', read_hi2), ('MegaAlerts', read_mega),
                          ('TradeStats', read_tradestats), ('SuperCandles', read_supercandles)]:
             try:
                 d = fn(t)
@@ -120,6 +155,9 @@ def main():
  Сигнал: LONG|SHORT (сильный) · Уверенность: высокая|низкая
 ════════════════════════════════════
 
+ ТФ D1 — {{дневной фон: тренд по 3 дневным барам, объёмы/доли покупок, динамика fiz/yur}}
+   {{D1: {{суть}}}} — контекст дня, НЕ сигнал для входа
+
  ТФ 10м — {{суть}} ({{время событий МСК}})
    {{цена -> цена}} · {{ключевые метрики}}
    ▲ {{уровень подтверждения}}
@@ -129,10 +167,11 @@ def main():
    {{метрики, фон, риски}}
 
 Прочие тикеры — по одной строке:
-{{ТИКЕР}}   {{СИГНАЛ}}·{{сила}}   10м: {{суть с уровнями и временем}}   4ч: {{суть}}
+{{ТИКЕР}}   {{СИГНАЛ}}·{{сила}}   D1: {{дневной фон}}   10м: {{суть с уровнями и временем}}   4ч: {{суть}}
 
 Если сильных сигналов нет — все тикеры строками, карточку не рисуй.
 ВАЖНО: SuperCandles собираются ТОЛЬКО по акциям — для IMOEXF/CNYRUBF их нет (норма).
+Слои подавай от общего к частному: D1 (контекст дня) -> 4ч (позиционирование) -> 10м (вход/уровни). D1 не даёт уровней входа — только фон.
 TradeStats подаётся tail(6) (последний час 10м-баров) — учитывай только эти строки, «обрезаны» не пиши."""
 
     api_key = os.getenv('VSEGPT_API_KEY', '')
@@ -150,7 +189,7 @@ TradeStats подаётся tail(6) (последний час 10м-баров) 
         email_pass = os.getenv('YANDEX_APP_PASSWORD', '')
         email_to = os.getenv('REPORT_EMAIL_TO', email_from)
         if email_from and email_pass:
-            send_email(f'AI Algopack Analysis {now:%Y-%m-%d %H:%M}', answer, email_from, email_pass, email_to)
+            send_email(f'[ALGOPACK] AI Algopack Analysis {now:%Y-%m-%d %H:%M}', answer, email_from, email_pass, email_to)
             log.info(f'email sent to {email_to}')
         log.info(f'saved: {fname}')
         print(answer)

@@ -387,7 +387,7 @@ def main():
     print(f'✅ Сохранено: {out_path}')
 
     if not args.no_email and email_from and email_pass:
-        subject = f'FinLab Daily Report {ts}'
+        subject = f'[DAILY] FinLab Daily Report {ts}'
         try:
             send_email(subject, answer, email_from, email_pass, email_to)
             print(f'✅ Email отправлен на {email_to}')
