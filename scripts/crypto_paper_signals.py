@@ -136,7 +136,16 @@ def main():
         POS_JSON.unlink()
     tag = ' PAUSED' if ctl['paused'] else ''
     st_ = f'{pos["side"]}(bars={pos["bars"]})' if pos else '-'
-    print(f'STATUS {now} beta={beta:.4f} z={z:+.2f} adf_p={p:.3f} regime={"ON" if p < ADF_P else "OFF"} pos={st_}{tag}', flush=True)
+    from datetime import timezone, timedelta
+    _msk = datetime.now(timezone(timedelta(hours=3)))
+    print(f'STATUS {now} MSK={_msk:%d.%m %H:%M} beta={beta:.4f} z={z:+.2f} adf_p={p:.3f} regime={"ON" if p < ADF_P else "OFF"} pos={st_}{tag}', flush=True)
+    try:
+        import sqlite3 as _sq
+        with _sq.connect('/root/finlab/data/algopack.db') as _con:
+            _con.execute('INSERT INTO signals(ts,beta,z,adf_p,regime,pos,tag) VALUES (?,?,?,?,?,?,?)',
+                         (str(now), float(beta), float(z), float(p), 'ON' if p < ADF_P else 'OFF', str(st_), str(tag)))
+    except Exception as _e:
+        print(f'DB write error: {_e}', flush=True)
 
 if __name__ == '__main__':
     main()
